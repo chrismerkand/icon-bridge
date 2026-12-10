@@ -13,7 +13,7 @@ Icon names and source options are shared by the framework entries and the Astro 
 
 Place `.svg` files under **`src/icons/`** by default (or configure [`sources`](/reference/configuration/#sources)). The `name` prop is the file path relative to that directory, **without** the `.svg` extension.
 
-{/* oxfmt-ignore */}
+{/* prettier-ignore */}
 <FileTree>
 - src/
   - icons/
@@ -62,7 +62,7 @@ import { Icon } from "icon-bridge/astro";
 
 Add multiple string entries to `sources` to merge several folders into one **flat** namespace. Icons from every folder use the same naming rules — the path is relative to each root, and keys must be unique across the merged set.
 
-{/* oxfmt-ignore */}
+{/* prettier-ignore */}
 <FileTree>
 - src/
   - icons/
@@ -93,7 +93,7 @@ iconBridge({
 
 Map a **prefix** to each directory. Files are referenced as `prefix:name` (still without `.svg`). Different prefixes can reuse the same file name — `brand:logo` and `ui:logo` are not a collision.
 
-{/* oxfmt-ignore */}
+{/* prettier-ignore */}
 <FileTree>
 - src/
   - brand-icons/

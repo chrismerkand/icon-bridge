@@ -24,8 +24,5 @@ export default defineConfig({
 		'**/coverage/**',
 		'.github/**',
 		'pnpm-lock.yaml',
-		// oxfmt does not yet recognize `oxfmt-ignore`; keep this file unformatted
-		// so its FileTree directives are preserved.
-		'apps/docs/src/content/docs/guides/customization.mdx',
 	],
 });
