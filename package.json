@@ -34,7 +34,7 @@
 		"@arethetypeswrong/cli": "^0.18.5",
 		"eslint-plugin-solid": "^0.20.1",
 		"oxfmt": "^0.82.0",
-		"oxlint": "1.96.0",
+		"oxlint": "1.97.0",
 		"publint": "^0.3.25"
 	},
 	"engines": {
