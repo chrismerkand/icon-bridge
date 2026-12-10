@@ -4,18 +4,18 @@
 
 ## Commands
 
-From the **repository root** (after `pnpm install` at the root):
+From the **repository root** (after `bun install` at the root):
 
 ```sh
-pnpm --filter docs dev
+bun --filter docs dev
 ```
 
 ```sh
-pnpm --filter docs build
+bun --filter docs build
 ```
 
 ```sh
-pnpm --filter docs preview
+bun --filter docs preview
 ```
 
 Or run the same `dev`, `build`, and `preview` scripts from **`apps/docs/`**. The dev server URL is printed in the terminal (Starlight’s default is `http://localhost:4321`).

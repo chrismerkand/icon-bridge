@@ -1,6 +1,6 @@
 # Contributing to Icon Bridge
 
-Thanks for taking the time to contribute. This repository is a pnpm workspace containing the published integration, a playground, and the documentation site.
+Thanks for taking the time to contribute. This repository is a Bun workspace containing the published integration, a playground, and the documentation site.
 
 ## Before you start
 
@@ -11,7 +11,7 @@ Thanks for taking the time to contribute. This repository is a pnpm workspace co
 ## Prerequisites
 
 - Node.js 26 (see `.nvmrc`)
-- pnpm 12.28.0 (pinned in the root `package.json`)
+- Bun 1.4.5 (pinned in `.bun-version`)
 - A recent Git that supports SHA-256 repositories (this repository uses SHA-256 object IDs)
 
 ## Repository layout
@@ -25,23 +25,23 @@ Thanks for taking the time to contribute. This repository is a pnpm workspace co
 ## Local setup
 
 ```sh
-pnpm install
-pnpm build
+bun install
+bun run build
 ```
 
 Useful commands:
 
 ```sh
-pnpm dev                          # watch the package and run the playground/docs
-pnpm --filter playground dev      # playground only
-pnpm --filter docs dev            # docs only
-pnpm lint                         # oxlint
-pnpm format:check                 # oxfmt check
-pnpm check                        # lint + format check
-pnpm test                         # package unit tests
-pnpm build                        # package + docs build
-pnpm check:package                # publint + package type resolution checks
-pnpm --filter playground build    # framework integration build
+bun run dev                          # watch the package and run the playground/docs
+bun --filter playground dev      # playground only
+bun --filter docs dev            # docs only
+bun run lint                         # oxlint
+bun run format:check                 # oxfmt check
+bun run check                        # lint + format check
+bun run test                         # package unit tests
+bun run build                        # package + docs build
+bun run check:package                # publint + package type resolution checks
+bun --filter playground build    # framework integration build
 ```
 
 Before publishing or changing package contents, verify the tarball:
@@ -59,7 +59,7 @@ npm pack --dry-run
 4. Add a changeset for user-facing changes:
 
    ```sh
-   pnpm changeset
+   bunx changeset
    ```
 
    Choose the package and the semver bump. Write the changeset from the user's perspective. Do not edit `CHANGELOG.md` by hand; Changesets owns it.
@@ -81,8 +81,8 @@ Add `!` for breaking changes, for example `feat!: change the public API`.
 
 ## Code style
 
-- TypeScript is checked with `tsc` via `pnpm build`.
-- Oxlint is enforced with `pnpm lint`; Oxfmt is checked with `pnpm format:check`. Run `pnpm format` to fix formatting.
+- TypeScript is checked with `tsc` via `bun run build`.
+- Oxlint is enforced with `bun run lint`; Oxfmt is checked with `bun run format:check`. Run `bun run format` to fix formatting.
 - Keep public types and JSDoc accurate.
 - Preserve the existing sprite and rendering behavior unless the change explicitly targets it.
 
@@ -94,7 +94,7 @@ Docs live in `apps/docs/src/content/docs/`. The docs site is deployed under `/ic
 
 Releases are cut from `main` after the version PR from Changesets is merged:
 
-1. Run `pnpm changeset` and merge the resulting changeset.
+1. Run `bunx changeset` and merge the resulting changeset.
 2. Merge the “Version Packages” pull request.
 3. Tag the release (`v<version>`) and push the tag.
 4. The `Release` workflow publishes to npm using OIDC trusted publishing.

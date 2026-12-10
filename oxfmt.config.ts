@@ -23,6 +23,6 @@ export default defineConfig({
 		'**/.icon-bridge/**',
 		'**/coverage/**',
 		'.github/**',
-		'pnpm-lock.yaml',
+		'bun.lock',
 	],
 });

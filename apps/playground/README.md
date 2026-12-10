@@ -16,21 +16,21 @@ The integration is configured in **`astro.config.mjs`**: merged `sources` folder
 
 ## Commands
 
-From the **repository root** (after `pnpm install`):
+From the **repository root** (after `bun install`):
 
 ```sh
-pnpm --filter playground dev
+bun --filter playground dev
 ```
 
 ```sh
-pnpm --filter playground build
+bun --filter playground build
 ```
 
 ```sh
-pnpm --filter playground preview
+bun --filter playground preview
 ```
 
-Or run the same scripts from **`apps/playground/`** after installing dependencies (`pnpm install` at the root is enough for workspace packages).
+Or run the same scripts from **`apps/playground/`** after installing dependencies (`bun install` at the root is enough for workspace packages).
 
 The dev server prints the local URL (Astro’s default is usually `http://localhost:4321`).
 

@@ -17,7 +17,7 @@ framework libraries can ship a baked runtime without Astro.
 **Install**
 
 ```sh
-pnpm add icon-bridge
+bun add icon-bridge
 ```
 
 Full setup, configuration, and API details are in the [**package README**](./packages/icon-bridge/README.md).
@@ -26,7 +26,7 @@ Full setup, configuration, and API details are in the [**package README**](./pac
 
 ## This repository
 
-A **pnpm workspace** with the npm package, a manual test app, and documentation site sources.
+A **Bun workspace** with the npm package, a manual test app, and documentation site sources.
 
 | Path                                              | Role                                                                                          |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------------- |
@@ -38,53 +38,49 @@ A **pnpm workspace** with the npm package, a manual test app, and documentation 
 
 ## Developing locally
 
-Requires Node.js 26 (see `.nvmrc`) and [pnpm](https://pnpm.io) (version pinned in root `package.json`).
+Requires Node.js 26 (see `.nvmrc`) and [Bun](https://bun.sh) (pinned in `.bun-version`).
 
 ```sh
-pnpm install
+bun install
 ```
 
 ```sh
-pnpm dev
+bun run dev
 ```
 
 Runs `dev` in every workspace app that defines it (integration build watch, playground, docs, etc.). To run only the playground or docs:
 
 ```sh
-pnpm --filter playground dev
+bun --filter playground dev
 ```
 
 ```sh
-pnpm --filter docs dev
+bun --filter docs dev
 ```
 
 Build the package and docs together (as in root `scripts.build`):
 
 ```sh
-pnpm build
+bun run build
 ```
 
-```sh
-npm run build
-```
-
-The root script runs filtered builds for `icon-bridge` and `docs`; it invokes **pnpm** internally, so [pnpm](https://pnpm.io) must be available on your `PATH`.
+The root script runs filtered builds for `icon-bridge` and `docs`; it invokes **Bun** internally, so [Bun](https://bun.sh) must be available on your `PATH`.
 
 Formatting and linting:
 
 ```sh
-pnpm format
+bun run format
 ```
 
 ```sh
-pnpm lint
+bun run lint
 ```
 
 ```sh
-pnpm check
+bun run check
 ```
 
-`pnpm check` runs both the oxlint and oxfmt checks.
+`bun run check` runs both the oxlint and oxfmt checks.
 
 ## Contributing
 
