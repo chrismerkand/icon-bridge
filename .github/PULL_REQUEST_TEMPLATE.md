@@ -19,7 +19,7 @@
 - [ ] Tests cover the change (or the change does not need tests)
 - [ ] `pnpm test` passes
 - [ ] `pnpm build` passes
-- [ ] `pnpm lint` passes
+- [ ] `pnpm lint` and `pnpm format:check` pass
 - [ ] Documentation is updated when behavior changed
 - [ ] A changeset is included for user-facing changes
 - [ ] Package exports and `npm pack --dry-run` were checked when package contents changed

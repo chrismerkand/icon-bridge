@@ -35,7 +35,9 @@ Useful commands:
 pnpm dev                          # watch the package and run the playground/docs
 pnpm --filter playground dev      # playground only
 pnpm --filter docs dev            # docs only
-pnpm lint                         # Prettier check
+pnpm lint                         # oxlint
+pnpm format:check                 # oxfmt check
+pnpm check                        # lint + format check
 pnpm test                         # package unit tests
 pnpm build                        # package + docs build
 pnpm check:package                # publint + package type resolution checks
@@ -80,7 +82,7 @@ Add `!` for breaking changes, for example `feat!: change the public API`.
 ## Code style
 
 - TypeScript is checked with `tsc` via `pnpm build`.
-- Prettier is enforced with `pnpm lint`; run `pnpm format` to fix formatting.
+- Oxlint is enforced with `pnpm lint`; Oxfmt is checked with `pnpm format:check`. Run `pnpm format` to fix formatting.
 - Keep public types and JSDoc accurate.
 - Preserve the existing sprite and rendering behavior unless the change explicitly targets it.
 

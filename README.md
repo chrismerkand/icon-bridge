@@ -70,7 +70,7 @@ npm run build
 
 The root script runs filtered builds for `icon-bridge` and `docs`; it invokes **pnpm** internally, so [pnpm](https://pnpm.io) must be available on your `PATH`.
 
-Formatting:
+Formatting and linting:
 
 ```sh
 pnpm format
@@ -79,6 +79,12 @@ pnpm format
 ```sh
 pnpm lint
 ```
+
+```sh
+pnpm check
+```
+
+`pnpm check` runs both the oxlint and oxfmt checks.
 
 ## Contributing
 
