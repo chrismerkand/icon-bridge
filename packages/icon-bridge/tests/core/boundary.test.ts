@@ -23,7 +23,7 @@ function importSpecifiers(source: string, fileName: string): string[] {
   const sourceFile = ts.createSourceFile(
     fileName,
     source,
-    ts.ScriptTarget.Latest,
+    ts.ScriptTarget.ESNext,
     true,
     fileName.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
   );
