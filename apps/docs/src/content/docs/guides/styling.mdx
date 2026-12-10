@@ -3,7 +3,7 @@ title: CSS & styling
 description: Color, size, data-icon, Tailwind, UnoCSS, scoped CSS, and framework icons in Astro.
 ---
 
-import { Aside } from "@astrojs/starlight/components";
+import { Aside } from '@astrojs/starlight/components';
 
 ## `data-icon` (framework entries and Astro)
 
@@ -17,10 +17,8 @@ When you use **`name`**, the root `<svg>` gets **`data-icon="<value>"`** in fram
 When you use **`icon`** (`*.svg?icon`), a stable import marker is used instead of the file name: the Astro component sets **`data-icon="import:<hash>"`**, while framework components set **`data-icon="icon-bridge:import"`**. Prefer a **`class`**, **`id`**, or wrapper element for selectors in that case.
 
 <Aside type="tip">
-  The attribute name is configurable: set
-  [`dataAttr`](/reference/configuration/#dataattr) to rename it (for example
-  `data-astro-icon`) or to `false` to remove it. Examples here assume the
-  default `data-icon`.
+	The attribute name is configurable: set [`dataAttr`](/reference/configuration/#dataattr) to rename it (for example
+	`data-astro-icon`) or to `false` to remove it. Examples here assume the default `data-icon`.
 </Aside>
 
 ```astro title="src/pages/example.astro"
@@ -50,7 +48,7 @@ import { Icon } from "icon-bridge/astro";
 Framework entries use the same attribute:
 
 ```tsx
-import { Icon } from "icon-bridge/react";
+import { Icon } from 'icon-bridge/react';
 
 <Icon name="annotation" className="icon" />;
 ```
@@ -60,7 +58,7 @@ import { Icon } from "icon-bridge/react";
 Many SVGs use **`fill="currentColor"`** (or inherit). In that case, CSS **`color`** (or Tailwind/UnoCSS **`text-*`**) controls the icon color:
 
 ```tsx
-import { Icon } from "icon-bridge/react";
+import { Icon } from 'icon-bridge/react';
 
 <Icon name="logo" className="text-emerald-600" />;
 ```
@@ -80,7 +78,7 @@ If an icon keeps a fixed fill in the source, you may need to adjust the SVG or S
 Use **`size`**, **`width`**, or **`height`** on the component. **`size`** sets both dimensions when you want a square icon.
 
 ```tsx
-import { Icon } from "icon-bridge/react";
+import { Icon } from 'icon-bridge/react';
 
 <Icon name="mdi:account" size={32} />;
 <Icon name="mdi:account" width={24} height={32} />;
@@ -126,13 +124,9 @@ Styles in `<style>` are **scoped** by default. For the Astro `Icon`, the parentâ
 Add Tailwind to your framework or Astro project ([Tailwind + Astro](https://docs.astro.build/en/guides/styling/#tailwind)). The `Icon` component forwards **`class`** or **`className`** to the `<svg>`.
 
 ```tsx
-import { Icon } from "icon-bridge/react";
+import { Icon } from 'icon-bridge/react';
 
-<Icon
-  name="logo"
-  className="size-8 text-emerald-600 shrink-0"
-  aria-hidden="true"
-/>;
+<Icon name="logo" className="size-8 text-emerald-600 shrink-0" aria-hidden="true" />;
 ```
 
 ```astro
@@ -158,27 +152,27 @@ pnpm add -D unocss @unocss/astro
 ```
 
 ```js title="astro.config.mjs"
-import { defineConfig } from "astro/config";
-import UnoCSS from "unocss/astro";
-import iconBridge from "icon-bridge";
+import { defineConfig } from 'astro/config';
+import UnoCSS from 'unocss/astro';
+import iconBridge from 'icon-bridge';
 
 export default defineConfig({
-  integrations: [UnoCSS(), iconBridge({ selection: "all" })],
+	integrations: [UnoCSS(), iconBridge({ selection: 'all' })],
 });
 ```
 
 Create `uno.config.ts` with a preset. `presetWind4` is Tailwind 4 compatible; use `presetWind3` if you are migrating from the older `presetUno`.
 
 ```ts title="uno.config.ts"
-import { defineConfig, presetWind4 } from "unocss";
+import { defineConfig, presetWind4 } from 'unocss';
 
 export default defineConfig({
-  presets: [presetWind4()],
-  theme: {
-    colors: {
-      primary: "var(--color-primary)",
-    },
-  },
+	presets: [presetWind4()],
+	theme: {
+		colors: {
+			primary: 'var(--color-primary)',
+		},
+	},
 });
 ```
 
@@ -208,13 +202,13 @@ Rules in **global** CSS files (for example `src/styles/global.css` imported from
 
 ```css title="src/styles/global.css"
 [data-icon] {
-  color: var(--color-fg);
+	color: var(--color-fg);
 }
 
 @media (prefers-color-scheme: dark) {
-  [data-icon="logo"] {
-    color: var(--color-fg-dark);
-  }
+	[data-icon='logo'] {
+		color: var(--color-fg-dark);
+	}
 }
 ```
 

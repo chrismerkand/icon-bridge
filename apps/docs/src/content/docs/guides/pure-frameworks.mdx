@@ -3,7 +3,7 @@ title: Framework entries
 description: Use Icon Bridge's native entries in React, Vue, Svelte, Preact, and Solid.
 ---
 
-import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
 The framework entries are the primary API. They do not import Astro and work in any Vite-based app:
 
@@ -28,10 +28,9 @@ See [Sprite modes](/guides/sprite-modes/) for choosing between `dynamic`, `inlin
 The Solid entry targets **Solid 2**. Install `solid-js@2` and `@solidjs/web` alongside the matching Vite integration.
 
 <Aside type="note" title="Using Astro?">
-  Astro uses its own integration and component entries. Start with [Astro
-  integration](/guides/astro-integration/), then use [Framework icons in
-  Astro](/guides/frameworks/) for React, Vue, Svelte, Preact, or Solid
-  components inside islands.
+	Astro uses its own integration and component entries. Start with [Astro integration](/guides/astro-integration/), then
+	use [Framework icons in Astro](/guides/frameworks/) for React, Vue, Svelte, Preact, or Solid components inside
+	islands.
 </Aside>
 
 ## Vite setup
@@ -39,16 +38,16 @@ The Solid entry targets **Solid 2**. Install `solid-js@2` and `@solidjs/web` alo
 Install `icon-bridge` and add the Vite plugin. It provides the runtime and `?icon` imports:
 
 ```ts title="vite.config.ts"
-import { defineConfig } from "vite";
-import iconBridge from "icon-bridge/vite";
+import { defineConfig } from 'vite';
+import iconBridge from 'icon-bridge/vite';
 
 export default defineConfig({
-  plugins: [
-    iconBridge({
-      sources: ["src/icons"],
-      include: ["lucide:search", "lucide:menu"],
-    }),
-  ],
+	plugins: [
+		iconBridge({
+			sources: ['src/icons'],
+			include: ['lucide:search', 'lucide:menu'],
+		}),
+	],
 });
 ```
 
@@ -62,15 +61,15 @@ Wrap the app once and pass the `virtual:icon-bridge` runtime:
 <TabItem label="React">
 
 ```tsx
-import { Icon, IconProvider } from "icon-bridge/react";
-import { runtime } from "virtual:icon-bridge";
+import { Icon, IconProvider } from 'icon-bridge/react';
+import { runtime } from 'virtual:icon-bridge';
 
 export function App() {
-  return (
-    <IconProvider runtime={runtime}>
-      <Icon name="lucide:search" size={20} />
-    </IconProvider>
-  );
+	return (
+		<IconProvider runtime={runtime}>
+			<Icon name="lucide:search" size={20} />
+		</IconProvider>
+	);
 }
 ```
 
@@ -80,14 +79,14 @@ export function App() {
 ```vue
 <!-- Vue -->
 <script setup lang="ts">
-import { Icon, IconProvider } from "icon-bridge/vue";
-import { runtime } from "virtual:icon-bridge";
+import { Icon, IconProvider } from 'icon-bridge/vue';
+import { runtime } from 'virtual:icon-bridge';
 </script>
 
 <template>
-  <IconProvider :runtime="runtime">
-    <Icon name="lucide:search" :size="20" />
-  </IconProvider>
+	<IconProvider :runtime="runtime">
+		<Icon name="lucide:search" :size="20" />
+	</IconProvider>
 </template>
 ```
 
@@ -110,15 +109,15 @@ import { runtime } from "virtual:icon-bridge";
 <TabItem label="Preact">
 
 ```tsx
-import { Icon, IconProvider } from "icon-bridge/preact";
-import { runtime } from "virtual:icon-bridge";
+import { Icon, IconProvider } from 'icon-bridge/preact';
+import { runtime } from 'virtual:icon-bridge';
 
 export function App() {
-  return (
-    <IconProvider runtime={runtime}>
-      <Icon name="lucide:search" size={20} />
-    </IconProvider>
-  );
+	return (
+		<IconProvider runtime={runtime}>
+			<Icon name="lucide:search" size={20} />
+		</IconProvider>
+	);
 }
 ```
 
@@ -126,15 +125,15 @@ export function App() {
 <TabItem label="Solid">
 
 ```tsx
-import { Icon, IconProvider } from "icon-bridge/solid";
-import { runtime } from "virtual:icon-bridge";
+import { Icon, IconProvider } from 'icon-bridge/solid';
+import { runtime } from 'virtual:icon-bridge';
 
 export function App() {
-  return (
-    <IconProvider runtime={runtime}>
-      <Icon name="lucide:search" size={20} />
-    </IconProvider>
-  );
+	return (
+		<IconProvider runtime={runtime}>
+			<Icon name="lucide:search" size={20} />
+		</IconProvider>
+	);
 }
 ```
 
@@ -148,26 +147,26 @@ The basic examples assume `lucide:search` is listed in `include`. With the defau
 When icon names are known at build time, Vite can generate the sprite and ship no icon collections or client registration. Set `sprite.mode: "inline"` and provide the generated runtime:
 
 ```ts title="vite.config.ts"
-import { defineConfig } from "vite";
-import iconBridge from "icon-bridge/vite";
+import { defineConfig } from 'vite';
+import iconBridge from 'icon-bridge/vite';
 
 export default defineConfig({
-  plugins: [
-    iconBridge({
-      sources: ["src/icons"],
-      include: ["lucide:search", "lucide:menu"],
-      sprite: { mode: "inline" },
-    }),
-  ],
+	plugins: [
+		iconBridge({
+			sources: ['src/icons'],
+			include: ['lucide:search', 'lucide:menu'],
+			sprite: { mode: 'inline' },
+		}),
+	],
 });
 ```
 
 ```tsx
-import { Icon, IconProvider } from "icon-bridge/react";
-import { runtime } from "virtual:icon-bridge";
+import { Icon, IconProvider } from 'icon-bridge/react';
+import { runtime } from 'virtual:icon-bridge';
 
 <IconProvider runtime={runtime}>
-  <Icon name="lucide:search" size={20} />
+	<Icon name="lucide:search" size={20} />
 </IconProvider>;
 ```
 
@@ -180,15 +179,15 @@ All names rendered in inline mode must be present in the generated sprite. Dynam
 A component library has no `index.html`, so inline injection cannot reach the consumer. Use `sprite.mode: "embedded"` to keep the sprite inside the library runtime:
 
 ```ts title="library vite.config.ts"
-import iconBridge from "icon-bridge/vite";
+import iconBridge from 'icon-bridge/vite';
 
 export default {
-  plugins: [
-    iconBridge({
-      include: ["lucide:search", "lucide:menu"],
-      sprite: { mode: "embedded" },
-    }),
-  ],
+	plugins: [
+		iconBridge({
+			include: ['lucide:search', 'lucide:menu'],
+			sprite: { mode: 'embedded' },
+		}),
+	],
 };
 ```
 
@@ -196,8 +195,8 @@ Bind the baked runtime in the library so consumers do not need a provider or plu
 
 ```tsx
 // library Icon.tsx
-import { createIcon, IconProvider } from "icon-bridge/solid";
-import { runtime } from "virtual:icon-bridge";
+import { createIcon, IconProvider } from 'icon-bridge/solid';
+import { runtime } from 'virtual:icon-bridge';
 
 export const Icon = createIcon(runtime);
 export { IconProvider };
@@ -211,12 +210,12 @@ If a library needs dynamic icon names or cannot use inline/embedded mode, ship a
 
 ```ts
 // scripts/generate-icon-runtime.ts
-import { writeIconRuntime } from "icon-bridge/node";
+import { writeIconRuntime } from 'icon-bridge/node';
 
-await writeIconRuntime("src/components/icon/icon-runtime.ts", {
-  sources: ["src/icons"],
-  include: ["lucide:search", "lucide:menu"],
-  selection: "listed",
+await writeIconRuntime('src/components/icon/icon-runtime.ts', {
+	sources: ['src/icons'],
+	include: ['lucide:search', 'lucide:menu'],
+	selection: 'listed',
 });
 ```
 
@@ -224,8 +223,8 @@ await writeIconRuntime("src/components/icon/icon-runtime.ts", {
 
 ```tsx
 // React
-import { createIcon, IconProvider } from "icon-bridge/react";
-import { runtime } from "./icon-runtime";
+import { createIcon, IconProvider } from 'icon-bridge/react';
+import { runtime } from './icon-runtime';
 
 export const Icon = createIcon(runtime);
 export { IconProvider };
@@ -233,8 +232,8 @@ export { IconProvider };
 
 ```tsx
 // Solid
-import { createIcon, IconProvider } from "icon-bridge/solid";
-import { runtime } from "./icon-runtime";
+import { createIcon, IconProvider } from 'icon-bridge/solid';
+import { runtime } from './icon-runtime';
 
 export const Icon = createIcon(runtime);
 export { IconProvider };
@@ -257,10 +256,9 @@ export { IconProvider };
 Svelte libraries can export this wrapper as their `Icon` component and continue to export `IconProvider` for app-level overrides.
 
 <Aside type="note">
-  The Astro integration and Vite plugin default to `selection: "listed"`, so
-  every icon must be listed in `include`. The `icon-bridge/core` resolver and
-  `icon-bridge/node` APIs default to `"all"` because library runtimes often
-  resolve icon names dynamically.
+	The Astro integration and Vite plugin default to `selection: "listed"`, so every icon must be listed in `include`. The
+	`icon-bridge/core` resolver and `icon-bridge/node` APIs default to `"all"` because library runtimes often resolve icon
+	names dynamically.
 </Aside>
 
 ## Build-time sprites
@@ -268,18 +266,18 @@ Svelte libraries can export this wrapper as their `Icon` component and continue 
 `icon-bridge/node` can generate a deterministic sprite without a bundler:
 
 ```ts
-import { loadIconSprite, writeIconSprite } from "icon-bridge/node";
+import { loadIconSprite, writeIconSprite } from 'icon-bridge/node';
 
 const sprite = await loadIconSprite({
-  sources: ["src/icons"],
-  include: ["lucide:search", "lucide:menu"],
-  selection: "listed",
+	sources: ['src/icons'],
+	include: ['lucide:search', 'lucide:menu'],
+	selection: 'listed',
 });
 
-await writeIconSprite("public/icons.svg", {
-  sources: ["src/icons"],
-  include: ["lucide:search", "lucide:menu"],
-  selection: "listed",
+await writeIconSprite('public/icons.svg', {
+	sources: ['src/icons'],
+	include: ['lucide:search', 'lucide:menu'],
+	selection: 'listed',
 });
 
 console.log(sprite.hash);
@@ -294,8 +292,8 @@ For Vite apps, use `sprite: { mode: "inline" }` to inject the generated sprite i
 `?icon` works in framework apps through the Vite plugin:
 
 ```tsx
-import { Icon } from "icon-bridge/solid";
-import mark from "../assets/mark.svg?icon";
+import { Icon } from 'icon-bridge/solid';
+import mark from '../assets/mark.svg?icon';
 
 <Icon icon={mark} title="Mark" />;
 ```
@@ -307,8 +305,7 @@ Add the type reference once:
 ```
 
 <Aside type="note">
-  The `icon` prop works without a runtime. Only `name` lookups need a provider,
-  `createIcon`, or an Astro entry.
+	The `icon` prop works without a runtime. Only `name` lookups need a provider, `createIcon`, or an Astro entry.
 </Aside>
 
 ## Related in Astro

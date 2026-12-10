@@ -6,7 +6,7 @@ next:
   label: Framework entries
 ---
 
-import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
 Icon Bridge provides native framework entries for **React**, **Vue**, **Svelte**, **Preact**, **Solid**, and **Astro**. Every framework uses the same icon pipeline: local SVGs, Iconify sets, `?icon` imports, shared sprites, and build-time optimization.
 
@@ -15,10 +15,9 @@ The framework entries are the primary API for component files. Astro also has an
 Astro-only static pages without hydrated framework components ship no icon-specific client JavaScript. Astro dev/server output adds a small sprite-relocation helper, and hydrated framework components register sprite symbols when needed. See [Runtime behavior](/features/#runtime-behavior) for the exact cases.
 
 <Aside type="note" title="Choose your setup">
-  Building a React, Vue, Svelte, Preact, or Solid app outside Astro? Follow the
-  framework setup below and then see [Framework
-  entries](/guides/pure-frameworks/). Using Astro? Run `astro add` and see the
-  [Astro integration](/guides/astro-integration/) for the full setup.
+	Building a React, Vue, Svelte, Preact, or Solid app outside Astro? Follow the framework setup below and then see
+	[Framework entries](/guides/pure-frameworks/). Using Astro? Run `astro add` and see the [Astro
+	integration](/guides/astro-integration/) for the full setup.
 </Aside>
 
 ## 1. Install the package
@@ -61,16 +60,16 @@ bun add icon-bridge
 Add the Vite plugin to your config. The plugin provides the runtime and `?icon` imports:
 
 ```ts title="vite.config.ts"
-import { defineConfig } from "vite";
-import iconBridge from "icon-bridge/vite";
+import { defineConfig } from 'vite';
+import iconBridge from 'icon-bridge/vite';
 
 export default defineConfig({
-  plugins: [
-    iconBridge({
-      sources: ["src/icons"],
-      include: ["lucide:search"],
-    }),
-  ],
+	plugins: [
+		iconBridge({
+			sources: ['src/icons'],
+			include: ['lucide:search'],
+		}),
+	],
 });
 ```
 
@@ -107,15 +106,15 @@ See [Local & Iconify icons](/guides/customization/) for naming rules and `source
 Import `Icon` and `IconProvider` from the entry for your framework. This React example applies to React, Vue, Svelte, Preact, and Solid with their matching entry and provider syntax:
 
 ```tsx
-import { Icon, IconProvider } from "icon-bridge/react";
-import { runtime } from "virtual:icon-bridge";
+import { Icon, IconProvider } from 'icon-bridge/react';
+import { runtime } from 'virtual:icon-bridge';
 
 export function App() {
-  return (
-    <IconProvider runtime={runtime}>
-      <Icon name="lucide:search" size={24} />
-    </IconProvider>
-  );
+	return (
+		<IconProvider runtime={runtime}>
+			<Icon name="lucide:search" size={24} />
+		</IconProvider>
+	);
 }
 ```
 
@@ -136,10 +135,10 @@ import { Icon } from "icon-bridge/astro";
 Inside a React, Vue, Svelte, Preact, or Solid component in Astro, use the matching island entry instead:
 
 ```tsx
-import { Icon } from "icon-bridge/astro/react";
+import { Icon } from 'icon-bridge/astro/react';
 
 export function Nav() {
-  return <Icon name="mdi:account" size={24} />;
+	return <Icon name="mdi:account" size={24} />;
 }
 ```
 

@@ -12,8 +12,8 @@ Use **either** `name` (registry) **or** `icon` (imported data) — not both.
 Framework entries:
 
 ```tsx
-import { Icon } from "icon-bridge/react";
-import logo from "../assets/logo.svg?icon";
+import { Icon } from 'icon-bridge/react';
+import logo from '../assets/logo.svg?icon';
 
 <Icon icon={logo} title="Site logo" />;
 ```
@@ -58,9 +58,9 @@ The package ships type definitions for `*.svg?icon` imports. Add them using **on
 
 ```json title="tsconfig.json"
 {
-  "compilerOptions": {
-    "types": ["icon-bridge/svg-icon"]
-  }
+	"compilerOptions": {
+		"types": ["icon-bridge/svg-icon"]
+	}
 }
 ```
 

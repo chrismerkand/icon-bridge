@@ -3,7 +3,7 @@ title: Deployment & SSR bundles
 description: Optimize Icon Bridge for static and server-rendered deployments.
 ---
 
-import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
 Icon Bridge works with any framework build. The framework entries follow your Vite build, while the Astro integration works with any [Astro deployment target](https://docs.astro.build/en/guides/deploy/).
 
@@ -96,34 +96,33 @@ yarn add @astrojs/node
 All routes are server-rendered. Use `include` to limit which Iconify icons ship in the bundle:
 
 ```js title="astro.config.mjs"
-import { defineConfig } from "astro/config";
-import vercel from "@astrojs/vercel";
-import iconBridge from "icon-bridge";
+import { defineConfig } from 'astro/config';
+import vercel from '@astrojs/vercel';
+import iconBridge from 'icon-bridge';
 
 export default defineConfig({
-  output: "server",
-  adapter: vercel(),
-  integrations: [
-    iconBridge({
-      include: [
-        // Only ship the icons your server routes actually render
-        "mdi:account",
-        "mdi:home",
-        "mdi:menu",
-        "mdi:close",
-        // To include a whole set (can be large):
-        // "ri:*",
-      ],
-    }),
-  ],
+	output: 'server',
+	adapter: vercel(),
+	integrations: [
+		iconBridge({
+			include: [
+				// Only ship the icons your server routes actually render
+				'mdi:account',
+				'mdi:home',
+				'mdi:menu',
+				'mdi:close',
+				// To include a whole set (can be large):
+				// "ri:*",
+			],
+		}),
+	],
 });
 ```
 
 <Aside type="caution">
-  With `selection: "all"`, **all icons from every installed `@iconify-json/*`
-  package** are included in the server bundle. For large sets this can add
-  megabytes of JSON to your deployed function. The default `"listed"` mode loads
-  only listed packs.
+	With `selection: "all"`, **all icons from every installed `@iconify-json/*` package** are included in the server
+	bundle. For large sets this can add megabytes of JSON to your deployed function. The default `"listed"` mode loads
+	only listed packs.
 </Aside>
 
 ### Prerendered routes in server output
@@ -131,18 +130,18 @@ export default defineConfig({
 In Astro 6+, individual routes can still be prerendered with `export const prerender = true` while `output` stays `server`. Prerendered routes resolve icons at build time; server-rendered routes resolve them at request time. Both use the same filtered collection map. List every needed icon in `include`. The selection also limits what is bundled for the server routes:
 
 ```js title="astro.config.mjs"
-import { defineConfig } from "astro/config";
-import node from "@astrojs/node";
-import iconBridge from "icon-bridge";
+import { defineConfig } from 'astro/config';
+import node from '@astrojs/node';
+import iconBridge from 'icon-bridge';
 
 export default defineConfig({
-  output: "server",
-  adapter: node({ mode: "standalone" }),
-  integrations: [
-    iconBridge({
-      include: ["mdi:account", "mdi:logout"],
-    }),
-  ],
+	output: 'server',
+	adapter: node({ mode: 'standalone' }),
+	integrations: [
+		iconBridge({
+			include: ['mdi:account', 'mdi:logout'],
+		}),
+	],
 });
 ```
 

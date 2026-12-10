@@ -3,7 +3,7 @@ title: Astro integration
 description: Install and configure Icon Bridge in an Astro project.
 ---
 
-import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
 Astro uses the same icon pipeline as the framework entries, but connects through an Astro integration. The integration provides:
 
@@ -14,9 +14,8 @@ Astro uses the same icon pipeline as the framework entries, but connects through
 Astro handles sprite collection and HTML injection itself. Use the integration’s default runtime mode; setting `sprite.mode: "inline"` or `"embedded"` on the Astro integration throws. See [Sprite modes](/guides/sprite-modes/) for guidance.
 
 <Aside type="note">
-  Astro can also host React, Vue, Svelte, Preact, and Solid components as
-  islands. See [Framework icons in Astro](/guides/frameworks/) for the island
-  entries.
+	Astro can also host React, Vue, Svelte, Preact, and Solid components as islands. See [Framework icons in
+	Astro](/guides/frameworks/) for the island entries.
 </Aside>
 
 ## 1. Install the package
@@ -92,22 +91,21 @@ bun add icon-bridge
 Skip this step if you used `astro add`. Add the integration to **`astro.config.mjs`**:
 
 ```js title="astro.config.mjs"
-import { defineConfig } from "astro/config";
-import iconBridge from "icon-bridge";
+import { defineConfig } from 'astro/config';
+import iconBridge from 'icon-bridge';
 
 export default defineConfig({
-  integrations: [
-    iconBridge({
-      selection: "all",
-    }),
-  ],
+	integrations: [
+		iconBridge({
+			selection: 'all',
+		}),
+	],
 });
 ```
 
 <Aside type="note">
-  This quick start uses `selection: "all"` so every icon in the following
-  examples is available. In production, remove it and list the icons you use in
-  `include`; the default `selection: "listed"` loads only those icons.
+	This quick start uses `selection: "all"` so every icon in the following examples is available. In production, remove
+	it and list the icons you use in `include`; the default `selection: "listed"` loads only those icons.
 </Aside>
 
 ## 3. Choose an Astro entry
@@ -142,10 +140,10 @@ import { Icon } from "icon-bridge/astro";
 For icons inside a React, Vue, Svelte, Preact, or Solid component, use the matching island entry:
 
 ```tsx
-import { Icon } from "icon-bridge/astro/react";
+import { Icon } from 'icon-bridge/astro/react';
 
 export function Nav() {
-  return <Icon name="mdi:account" size={24} />;
+	return <Icon name="mdi:account" size={24} />;
 }
 ```
 

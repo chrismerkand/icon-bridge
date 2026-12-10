@@ -3,7 +3,7 @@ title: Framework icons in Astro
 description: Use Icon inside React, Vue, Svelte, Preact, or Solid components in Astro islands.
 ---
 
-import { Aside } from "@astrojs/starlight/components";
+import { Aside } from '@astrojs/starlight/components';
 
 In an Astro project, React, Vue, Svelte, Preact, and Solid components run as islands. To render an icon **inside** one of those components, import from the matching `icon-bridge/astro/*` entry.
 
@@ -12,19 +12,18 @@ The Astro `Icon` component from `icon-bridge/astro` is for `.astro` files. See [
 ## Prerequisites
 
 <Aside type="note">
-  The framework examples use `selection: "all"` so the icons are available
-  without repeating an `include` list. In production, use the default
-  `selection: "listed"` and list every icon in `include`.
+	The framework examples use `selection: "all"` so the icons are available without repeating an `include` list. In
+	production, use the default `selection: "listed"` and list every icon in `include`.
 </Aside>
 
 1. The **Astro integration** is registered in **`astro.config.mjs`** (same as for the Astro `Icon`). This is not needed for the native framework entries.
 
    ```js title="astro.config.mjs"
-   import { defineConfig } from "astro/config";
-   import iconBridge from "icon-bridge";
+   import { defineConfig } from 'astro/config';
+   import iconBridge from 'icon-bridge';
 
    export default defineConfig({
-     integrations: [iconBridge({ selection: "all" })],
+   	integrations: [iconBridge({ selection: 'all' })],
    });
    ```
 
@@ -67,17 +66,17 @@ Additional attributes (`class`, `className`, `aria-*`, `id`, etc.) are forwarded
 If you use **more than one** of React, Preact, and Solid, narrow each integration with **`include`** so their JSX compilers do not fight over the same files:
 
 ```js title="astro.config.mjs"
-import react from "@astrojs/react";
-import preact from "@astrojs/preact";
-import solid from "@astrojs/solid-js";
+import react from '@astrojs/react';
+import preact from '@astrojs/preact';
+import solid from '@astrojs/solid-js';
 
 export default defineConfig({
-  integrations: [
-    react({ include: ["**/react/**", "**/*.react.tsx"] }),
-    preact({ include: ["**/preact/**", "**/*.preact.tsx"] }),
-    solid({ include: ["**/solid/**", "**/*.solid.tsx"] }),
-    iconBridge({ selection: "all" }),
-  ],
+	integrations: [
+		react({ include: ['**/react/**', '**/*.react.tsx'] }),
+		preact({ include: ['**/preact/**', '**/*.preact.tsx'] }),
+		solid({ include: ['**/solid/**', '**/*.solid.tsx'] }),
+		iconBridge({ selection: 'all' }),
+	],
 });
 ```
 
@@ -88,19 +87,14 @@ Vue and Svelte use distinct file extensions, so separate **`include`** guards ar
 Install **`@astrojs/react`**, **`react`**, and **`react-dom`**. Import the named **`Icon`** export from **`icon-bridge/astro/react`**.
 
 ```tsx title="src/components/Nav.tsx"
-import { Icon } from "icon-bridge/astro/react";
+import { Icon } from 'icon-bridge/astro/react';
 
 export function Nav() {
-  return (
-    <nav aria-label="Account">
-      <Icon
-        name="mdi:account"
-        size={24}
-        title="Account"
-        className="text-slate-800"
-      />
-    </nav>
-  );
+	return (
+		<nav aria-label="Account">
+			<Icon name="mdi:account" size={24} title="Account" className="text-slate-800" />
+		</nav>
+	);
 }
 ```
 
@@ -123,11 +117,11 @@ Install **`@astrojs/vue`** and **`vue`**.
 
 ```vue title="src/components/NavBar.vue"
 <script setup lang="ts">
-import { Icon } from "icon-bridge/astro/vue";
+import { Icon } from 'icon-bridge/astro/vue';
 </script>
 
 <template>
-  <Icon name="mdi:account" :size="24" title="Account" class="text-slate-800" />
+	<Icon name="mdi:account" :size="24" title="Account" class="text-slate-800" />
 </template>
 ```
 
@@ -156,10 +150,10 @@ Install **`@astrojs/svelte`** and **`svelte`**.
 Install **`@astrojs/preact`** and **`preact`**. Same API as React; import from **`icon-bridge/astro/preact`**.
 
 ```tsx title="src/components/preact/IconButton.preact.tsx"
-import { Icon } from "icon-bridge/astro/preact";
+import { Icon } from 'icon-bridge/astro/preact';
 
 export function IconButton() {
-  return <Icon name="mdi:account" size={20} className="text-slate-800" />;
+	return <Icon name="mdi:account" size={20} className="text-slate-800" />;
 }
 ```
 
@@ -168,10 +162,10 @@ export function IconButton() {
 Install **`@astrojs/solid-js`** (v8+), **`solid-js`** (v2), and **`@solidjs/web`**.
 
 ```tsx title="src/components/solid/Nav.tsx"
-import { Icon } from "icon-bridge/astro/solid";
+import { Icon } from 'icon-bridge/astro/solid';
 
 export function Nav() {
-  return <Icon name="mdi:account" size={24} class="text-slate-800" />;
+	return <Icon name="mdi:account" size={24} class="text-slate-800" />;
 }
 ```
 
@@ -180,11 +174,11 @@ export function Nav() {
 You can import icon data in the same module and pass **`icon`**:
 
 ```tsx title="src/components/Logo.tsx"
-import { Icon } from "icon-bridge/astro/react";
-import logo from "../assets/logo.svg?icon";
+import { Icon } from 'icon-bridge/astro/react';
+import logo from '../assets/logo.svg?icon';
 
 export function Logo() {
-  return <Icon icon={logo} title="Logo" width={120} height={32} />;
+	return <Icon icon={logo} title="Logo" width={120} height={32} />;
 }
 ```
 
@@ -194,12 +188,8 @@ Ensure your TypeScript setup includes the **`icon-bridge/svg-icon`** types (see 
 
 Sometimes you do not need a framework `Icon` at all: render **`icon-bridge/astro`** `Icon` in an `.astro` file and pass the result into a framework component using [slots or children](https://docs.astro.build/en/guides/framework-components/#passing-children-to-framework-components).
 
-<Aside type="tip">
-  Styling for `class` / `color` / `data-icon` is covered in [CSS &
-  styling](/guides/styling/).
-</Aside>
+<Aside type="tip">Styling for `class` / `color` / `data-icon` is covered in [CSS & styling](/guides/styling/).</Aside>
 
 <Aside type="note" title="Not using Astro?">
-  Standalone React, Vue, Svelte, Preact, and Solid apps use the [framework
-  entries](/guides/pure-frameworks/) instead.
+	Standalone React, Vue, Svelte, Preact, and Solid apps use the [framework entries](/guides/pure-frameworks/) instead.
 </Aside>

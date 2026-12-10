@@ -3,7 +3,7 @@ title: Features
 description: Everything Icon Bridge can do — framework entries, Astro components, local SVGs, Iconify, sprites, SVGO, and more.
 ---
 
-import { Card, CardGrid, Tabs, TabItem } from "@astrojs/starlight/components";
+import { Card, CardGrid, Tabs, TabItem } from '@astrojs/starlight/components';
 
 Icon Bridge is a **framework-first SVG icon runtime**. It provides native entries for React, Vue, Svelte, Preact, Solid, and Astro. The framework entries are the primary API; Astro uses an integration and adds an Astro component plus island entries for the other frameworks. Inline and embedded modes compile icons at build time. Dynamic mode bundles only the selected collections. Non-inline icons render as shared sprite symbols.
 
@@ -166,10 +166,10 @@ Override or extend SVGO behavior with `svgoOptions`:
 
 ```js title="astro.config.mjs"
 iconBridge({
-  svgoOptions: {
-    multipass: true,
-    plugins: [{ name: "preset-default" }],
-  },
+	svgoOptions: {
+		multipass: true,
+		plugins: [{ name: 'preset-default' }],
+	},
 });
 ```
 
@@ -183,12 +183,8 @@ Use `sources` to add directories and map named prefixes:
 
 ```js title="astro.config.mjs"
 iconBridge({
-  sources: [
-    "src/icons",
-    { dir: "src/brand-icons", prefix: "brand" },
-    { dir: "src/flag-icons", prefix: "flags" },
-  ],
-  include: ["brand:logo", "flags:us"],
+	sources: ['src/icons', { dir: 'src/brand-icons', prefix: 'brand' }, { dir: 'src/flag-icons', prefix: 'flags' }],
+	include: ['brand:logo', 'flags:us'],
 });
 ```
 
@@ -207,12 +203,12 @@ Every icon rendered with `name` receives a `data-icon` attribute matching the ic
 
 ```css
 [data-icon] {
-  width: 1em;
-  height: 1em;
+	width: 1em;
+	height: 1em;
 }
 
-[data-icon="mdi:account"] {
-  color: var(--color-brand);
+[data-icon='mdi:account'] {
+	color: var(--color-brand);
 }
 ```
 
@@ -228,7 +224,7 @@ Symbol IDs are deterministic and configurable with [`symbolId`](/reference/confi
 
 ```js title="astro.config.mjs"
 iconBridge({
-  include: ["mdi:account", "mdi:account-plus", "mdi:home"],
+	include: ['mdi:account', 'mdi:account-plus', 'mdi:home'],
 });
 ```
 

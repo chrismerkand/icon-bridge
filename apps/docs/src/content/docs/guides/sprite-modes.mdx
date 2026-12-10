@@ -11,8 +11,8 @@ Icon Bridge has three delivery modes:
 
 ```ts title="vite.config.ts"
 iconBridge({
-  include: ["lucide:search", "lucide:menu"],
-  sprite: { mode: "embedded" },
+	include: ['lucide:search', 'lucide:menu'],
+	sprite: { mode: 'embedded' },
 });
 ```
 
@@ -74,8 +74,8 @@ All three modes use the same framework entries. The mode determines what the gen
 Bind the generated runtime once:
 
 ```tsx
-import { createIcon, IconProvider } from "icon-bridge/solid";
-import { runtime } from "virtual:icon-bridge";
+import { createIcon, IconProvider } from 'icon-bridge/solid';
+import { runtime } from 'virtual:icon-bridge';
 
 export const Icon = createIcon(runtime);
 export { IconProvider };
@@ -84,11 +84,11 @@ export { IconProvider };
 Or provide it to a tree:
 
 ```tsx
-import { Icon, IconProvider } from "icon-bridge/solid";
-import { runtime } from "virtual:icon-bridge";
+import { Icon, IconProvider } from 'icon-bridge/solid';
+import { runtime } from 'virtual:icon-bridge';
 
 <IconProvider runtime={runtime}>
-  <Icon name="lucide:search" />
+	<Icon name="lucide:search" />
 </IconProvider>;
 ```
 

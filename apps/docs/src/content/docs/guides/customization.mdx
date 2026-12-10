@@ -3,7 +3,7 @@ title: Local & Iconify icons
 description: Use local SVG files and Iconify icon sets with Icon Bridge.
 ---
 
-import { Tabs, TabItem, Aside, FileTree } from "@astrojs/starlight/components";
+import { Tabs, TabItem, Aside, FileTree } from '@astrojs/starlight/components';
 
 Icon names and source options are shared by the framework entries and the Astro integration. Examples use the framework entry API; the same `name` values work with Astro's component and island entries.
 
@@ -13,7 +13,7 @@ Icon names and source options are shared by the framework entries and the Astro 
 
 Place `.svg` files under **`src/icons/`** by default (or configure [`sources`](/reference/configuration/#sources)). The `name` prop is the file path relative to that directory, **without** the `.svg` extension.
 
-{/* prettier-ignore */}
+{/* oxfmt-ignore */}
 <FileTree>
 - src/
   - icons/
@@ -34,7 +34,7 @@ The `name` prop maps directly to the relative path without `.svg`:
 | `src/icons/logos/github.svg` | `"logos/github"` |
 
 ```tsx
-import { Icon } from "icon-bridge/react";
+import { Icon } from 'icon-bridge/react';
 
 <Icon name="logo" />;
 <Icon name="logos/astro" />;
@@ -62,7 +62,7 @@ import { Icon } from "icon-bridge/astro";
 
 Add multiple string entries to `sources` to merge several folders into one **flat** namespace. Icons from every folder use the same naming rules — the path is relative to each root, and keys must be unique across the merged set.
 
-{/* prettier-ignore */}
+{/* oxfmt-ignore */}
 <FileTree>
 - src/
   - icons/
@@ -82,8 +82,8 @@ Add multiple string entries to `sources` to merge several folders into one **fla
 
 ```js title="astro.config.mjs / vite.config.ts"
 iconBridge({
-  sources: ["src/icons", "src/extra-icons"],
-  include: ["logo", "close", "star", "badge"],
+	sources: ['src/icons', 'src/extra-icons'],
+	include: ['logo', 'close', 'star', 'badge'],
 });
 ```
 
@@ -93,7 +93,7 @@ iconBridge({
 
 Map a **prefix** to each directory. Files are referenced as `prefix:name` (still without `.svg`). Different prefixes can reuse the same file name — `brand:logo` and `ui:logo` are not a collision.
 
-{/* prettier-ignore */}
+{/* oxfmt-ignore */}
 <FileTree>
 - src/
   - brand-icons/
@@ -117,16 +117,16 @@ Same file name in two folders is fine — the prefix keeps them distinct (`brand
 
 ```js title="astro.config.mjs / vite.config.ts"
 iconBridge({
-  sources: [
-    { dir: "src/brand-icons", prefix: "brand" },
-    { dir: "src/ui-icons", prefix: "ui" },
-  ],
-  include: ["brand:logo", "brand:wordmark", "ui:logo", "ui:menu", "ui:close"],
+	sources: [
+		{ dir: 'src/brand-icons', prefix: 'brand' },
+		{ dir: 'src/ui-icons', prefix: 'ui' },
+	],
+	include: ['brand:logo', 'brand:wordmark', 'ui:logo', 'ui:menu', 'ui:close'],
 });
 ```
 
 ```tsx
-import { Icon } from "icon-bridge/react";
+import { Icon } from 'icon-bridge/react';
 
 <Icon name="brand:logo" />;
 <Icon name="ui:logo" />;
@@ -134,8 +134,7 @@ import { Icon } from "icon-bridge/react";
 ```
 
 <Aside type="note">
-  String sources merge into the default unprefixed `local` set. Give a source a
-  `prefix` to create a named set.
+	String sources merge into the default unprefixed `local` set. Give a source a `prefix` to create a named set.
 </Aside>
 
 Files are optimized with [SVGO](https://github.com/svg/svgo) at build time. See [`svgoOptions`](/reference/configuration/#svgooptions) to customize the behaviour.
@@ -181,7 +180,7 @@ yarn add @iconify-json/mdi
 ### Use an icon
 
 ```tsx
-import { Icon } from "icon-bridge/react";
+import { Icon } from 'icon-bridge/react';
 
 <Icon name="mdi:account" />;
 <Icon name="mdi:home" size={24} />;
@@ -201,10 +200,8 @@ import { Icon } from "icon-bridge/astro";
 You can mix local icons and multiple Iconify sets in the same project.
 
 <Aside type="danger" title="Server output">
-  With **`output: 'server'`**, every icon from every installed `@iconify-json/*`
-  package may be pulled into the server bundle by default. Configure
-  **`include`** so only the icons you need are loaded and bundled. `include`
-  also filters static builds and the generated `Icon` name union — see
-  [Deployment](/guides/deployment/) and
-  [`include`](/reference/configuration/#include).
+	With **`output: 'server'`**, every icon from every installed `@iconify-json/*` package may be pulled into the server
+	bundle by default. Configure **`include`** so only the icons you need are loaded and bundled. `include` also filters
+	static builds and the generated `Icon` name union — see [Deployment](/guides/deployment/) and
+	[`include`](/reference/configuration/#include).
 </Aside>

@@ -3,13 +3,13 @@ title: Astro Icon component
 description: The Astro Icon component — props, sprites, and inlining.
 ---
 
-import { Aside } from "@astrojs/starlight/components";
+import { Aside } from '@astrojs/starlight/components';
 
 The Astro **`Icon`** component from `icon-bridge/astro` renders optimized SVG markup in `.astro` files. It is the Astro-specific component; for icons inside React, Vue, Svelte, Preact, or Solid components, use the [Astro island entries](/guides/frameworks/) or the [framework entries](/guides/pure-frameworks/) outside Astro.
 
 <Aside type="note">
-  The examples assume the icons are available. With the default `selection:
-  "listed"`, list them in `include`; use `selection: "all"` for a demo setup.
+	The examples assume the icons are available. With the default `selection: "listed"`, list them in `include`; use
+	`selection: "all"` for a demo setup.
 </Aside>
 
 ## Astro `Icon`
@@ -41,15 +41,15 @@ You can pass **`name`** or **`icon`**, plus standard SVG attributes (including A
 | `inline`           | `boolean`          | When `true`, inlines the SVG without the sprite `<symbol>` path                |
 
 ```ts
-interface Props extends HTMLAttributes<"svg"> {
-  name?: string;
-  icon?: IconImport;
-  inline?: boolean;
-  title?: string;
-  desc?: string;
-  size?: number | string;
-  width?: number | string;
-  height?: number | string;
+interface Props extends HTMLAttributes<'svg'> {
+	name?: string;
+	icon?: IconImport;
+	inline?: boolean;
+	title?: string;
+	desc?: string;
+	size?: number | string;
+	width?: number | string;
+	height?: number | string;
 }
 ```
 
@@ -66,14 +66,14 @@ By default, every non-inline icon renders as a **`<symbol>`** + **`<use>`** pair
 ```html
 <!-- Emitted once and moved into a shared sprite near <body> -->
 <svg id="icon-sprite" aria-hidden="true" style="display:none">
-  <symbol id="icon:local:logo" viewBox="0 0 24 24">
-    <path d="…" />
-  </symbol>
+	<symbol id="icon:local:logo" viewBox="0 0 24 24">
+		<path d="…" />
+	</symbol>
 </svg>
 
 <!-- Every <Icon name="logo" /> after the first -->
 <svg data-icon="logo">
-  <use href="#icon:local:logo" />
+	<use href="#icon:local:logo" />
 </svg>
 ```
 
@@ -85,7 +85,7 @@ For fixed icon names in a Vite app, set [`sprite.mode: "inline"`](/reference/con
 
 ```html
 <svg data-icon="logo" viewBox="0 0 24 24">
-  <path d="…" />
+	<path d="…" />
 </svg>
 ```
 

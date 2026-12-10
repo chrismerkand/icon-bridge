@@ -73,11 +73,11 @@ bun add icon-bridge
 Use a provider with a runtime:
 
 ```tsx
-import { Icon, IconProvider } from "icon-bridge/solid";
-import { runtime } from "virtual:icon-bridge";
+import { Icon, IconProvider } from 'icon-bridge/solid';
+import { runtime } from 'virtual:icon-bridge';
 
 <IconProvider runtime={runtime}>
-  <Icon name="lucide:search" size={20} />
+	<Icon name="lucide:search" size={20} />
 </IconProvider>;
 ```
 
@@ -90,11 +90,11 @@ With `icon-bridge/vite`, list every icon you use in `include` (or set `selection
 Register the integration in **`astro.config.mjs`**:
 
 ```js
-import { defineConfig } from "astro/config";
-import iconBridge from "icon-bridge";
+import { defineConfig } from 'astro/config';
+import iconBridge from 'icon-bridge';
 
 export default defineConfig({
-  integrations: [iconBridge({ selection: "all" })],
+	integrations: [iconBridge({ selection: 'all' })],
 });
 ```
 
@@ -103,7 +103,7 @@ export default defineConfig({
 Inside Astro framework islands, import from the Astro entries:
 
 ```tsx
-import { Icon } from "icon-bridge/astro/solid";
+import { Icon } from 'icon-bridge/astro/solid';
 ```
 
 **Peer dependency:** `astro` is optional and only needed for the Astro integration. Framework packages (`react`, `vue`, etc.) are optional and only needed if you use the matching framework entry. Solid support requires **Solid 2** (`solid-js` and `@solidjs/web`).
@@ -214,11 +214,11 @@ The primary framework entries do not import Astro:
 Each exports `Icon` and `IconProvider`. React, Preact, Solid, Vue, and Svelte export `createIcon(runtime)`; the non-Svelte entries also export `useIconRuntime`.
 
 ```tsx
-import { Icon, IconProvider } from "icon-bridge/solid";
-import { runtime } from "virtual:icon-bridge";
+import { Icon, IconProvider } from 'icon-bridge/solid';
+import { runtime } from 'virtual:icon-bridge';
 
 <IconProvider runtime={runtime}>
-  <Icon name="lucide:search" size={20} />
+	<Icon name="lucide:search" size={20} />
 </IconProvider>;
 ```
 
@@ -239,26 +239,26 @@ When icon names are known at build time, Vite can generate the sprite and ship n
 
 ```ts title="vite.config.ts"
 iconBridge({
-  sources: ["src/icons"],
-  include: ["lucide:search", "lucide:menu"],
-  sprite: { mode: "inline" },
+	sources: ['src/icons'],
+	include: ['lucide:search', 'lucide:menu'],
+	sprite: { mode: 'inline' },
 });
 ```
 
 ```tsx
-import { Icon, IconProvider } from "icon-bridge/react";
-import { runtime } from "virtual:icon-bridge";
+import { Icon, IconProvider } from 'icon-bridge/react';
+import { runtime } from 'virtual:icon-bridge';
 
 <IconProvider runtime={runtime}>
-  <Icon name="lucide:search" size={20} />
+	<Icon name="lucide:search" size={20} />
 </IconProvider>;
 ```
 
 You can also bind the runtime once:
 
 ```tsx
-import { createIcon } from "icon-bridge/react";
-import { runtime } from "virtual:icon-bridge";
+import { createIcon } from 'icon-bridge/react';
+import { runtime } from 'virtual:icon-bridge';
 
 export const AppIcon = createIcon(runtime);
 ```
@@ -269,8 +269,8 @@ For a component library, inline injection only works when the consumer app emits
 
 ```ts title="library vite.config.ts"
 iconBridge({
-  include: ["lucide:search", "lucide:menu"],
-  sprite: { mode: "embedded" },
+	include: ['lucide:search', 'lucide:menu'],
+	sprite: { mode: 'embedded' },
 });
 ```
 
@@ -278,8 +278,8 @@ Bind the baked runtime in the library so consumers do not need a provider or plu
 
 ```tsx
 // library Icon.tsx
-import { createIcon, IconProvider } from "icon-bridge/solid";
-import { runtime } from "virtual:icon-bridge";
+import { createIcon, IconProvider } from 'icon-bridge/solid';
+import { runtime } from 'virtual:icon-bridge';
 
 export const Icon = createIcon(runtime);
 export { IconProvider };
@@ -290,20 +290,21 @@ The library ships the precompiled symbol bodies and registers them on first use.
 For component libraries, generate a runtime and bind it once:
 
 ```ts
-import { writeIconRuntime } from "icon-bridge/node";
+import { writeIconRuntime } from 'icon-bridge/node';
 
-await writeIconRuntime("src/components/icon/icon-runtime.ts", {
-  sources: ["src/icons"],
-  include: ["lucide:search", "lucide:menu"],
-  selection: "listed",
+await writeIconRuntime('src/components/icon/icon-runtime.ts', {
+	sources: ['src/icons'],
+	include: ['lucide:search', 'lucide:menu'],
+	selection: 'listed',
 });
 ```
 
 `icon-bridge/node` defaults to `selection: "all"`; set `selection: "listed"` when you want `include` to filter the baked runtime.
 
 ```tsx
-import { createIcon, IconProvider } from "icon-bridge/solid";
-import { runtime } from "./icon-runtime";
+import { createIcon, IconProvider } from 'icon-bridge/solid';
+
+import { runtime } from './icon-runtime';
 
 export const Icon = createIcon(runtime);
 export { IconProvider };
@@ -327,7 +328,7 @@ export { IconProvider };
 Icon selection is explicit. When the name is computed, add every possible name to `include` so it is available at build time:
 
 ```tsx
-import { Icon } from "icon-bridge/solid";
+import { Icon } from 'icon-bridge/solid';
 
 <Icon name={current} />;
 ```
@@ -335,7 +336,7 @@ import { Icon } from "icon-bridge/solid";
 ```js
 // astro.config.mjs or vite.config.ts
 iconBridge({
-  include: ["home", "search", "lucide:menu"],
+	include: ['home', 'search', 'lucide:menu'],
 });
 ```
 
@@ -360,19 +361,15 @@ You can still compose with Astro’s [slots and children](https://docs.astro.bui
 `icon-bridge/core` exposes the build-time compiler without Vite or Astro:
 
 ```ts
-import {
-  createRuntime,
-  loadCollections,
-  resolveIconConfig,
-} from "icon-bridge/core";
+import { createRuntime, loadCollections, resolveIconConfig } from 'icon-bridge/core';
 
 const config = resolveIconConfig(
-  {
-    sources: ["src/icons"],
-    include: ["lucide:home", "lucide:search"],
-    selection: "listed",
-  },
-  { root: process.cwd() },
+	{
+		sources: ['src/icons'],
+		include: ['lucide:home', 'lucide:search'],
+		selection: 'listed',
+	},
+	{ root: process.cwd() },
 );
 
 const loaded = await loadCollections(config);
@@ -386,18 +383,18 @@ It also exports the individual local/Iconify loaders and SVG compilation helpers
 `icon-bridge/node` can generate an inline or external sprite without a bundler:
 
 ```ts
-import { loadIconSprite, writeIconSprite } from "icon-bridge/node";
+import { loadIconSprite, writeIconSprite } from 'icon-bridge/node';
 
 const sprite = await loadIconSprite({
-  sources: ["src/icons"],
-  include: ["lucide:home", "lucide:search"],
-  selection: "listed",
+	sources: ['src/icons'],
+	include: ['lucide:home', 'lucide:search'],
+	selection: 'listed',
 });
 
-await writeIconSprite("public/icons.svg", {
-  sources: ["src/icons"],
-  include: ["lucide:home", "lucide:search"],
-  selection: "listed",
+await writeIconSprite('public/icons.svg', {
+	sources: ['src/icons'],
+	include: ['lucide:home', 'lucide:search'],
+	selection: 'listed',
 });
 
 console.log(sprite.hash); // deterministic content hash
@@ -406,11 +403,11 @@ console.log(sprite.hash); // deterministic content hash
 Or generate the strings directly through the core:
 
 ```ts
-import { generateSprite, renderSprite } from "icon-bridge/core";
+import { generateSprite, renderSprite } from 'icon-bridge/core';
 
 const sprite = generateSprite(loaded.collections, config.symbolId);
-const inline = renderSprite(sprite, "inline");
-const external = renderSprite(sprite, "external");
+const inline = renderSprite(sprite, 'inline');
+const external = renderSprite(sprite, 'external');
 ```
 
 Sprite generation uses the loaded collections, so `include` and `selection` options narrow the output. Icons and aliases that are not selected are omitted from the sprite, runtime data, and generated name types.
@@ -426,19 +423,19 @@ The complete icon allowlist. Bare names map to the `local` set; prefixed names s
 The Astro integration and Vite plugin default to [`selection: "listed"`](#selection-tree-shaking), so an installed `@iconify-json/*` pack is loaded only when it is listed in `include`. Set `selection: "all"` to load every installed pack.
 
 ```js
-import { defineConfig } from "astro/config";
-import iconBridge from "icon-bridge";
+import { defineConfig } from 'astro/config';
+import iconBridge from 'icon-bridge';
 
 export default defineConfig({
-  integrations: [
-    iconBridge({
-      include: [
-        "mdi:account",
-        "mdi:home",
-        // "mdi:*", // entire Material Design set (large)
-      ],
-    }),
-  ],
+	integrations: [
+		iconBridge({
+			include: [
+				'mdi:account',
+				'mdi:home',
+				// "mdi:*", // entire Material Design set (large)
+			],
+		}),
+	],
 });
 ```
 
@@ -448,8 +445,8 @@ Icon selection and tree-shaking. The Astro integration and Vite plugin default t
 
 ```js
 iconBridge({
-  include: ["local:logo", "lucide:menu"],
-  selection: "listed", // "listed" | "all"
+	include: ['local:logo', 'lucide:menu'],
+	selection: 'listed', // "listed" | "all"
 });
 ```
 
@@ -467,12 +464,12 @@ Configure local icon directories. Strings merge into the default **`local`** set
 
 ```js
 iconBridge({
-  sources: [
-    "src/icons",
-    "src/assets/icons",
-    { dir: "src/brand-icons", prefix: "brand" },
-    { dir: "src/ui-icons", prefix: "ui" },
-  ],
+	sources: [
+		'src/icons',
+		'src/assets/icons',
+		{ dir: 'src/brand-icons', prefix: 'brand' },
+		{ dir: 'src/ui-icons', prefix: 'ui' },
+	],
 });
 ```
 
@@ -486,7 +483,7 @@ The data attribute added to each rendered icon for CSS targeting. Defaults to `"
 
 ```js
 iconBridge({
-  dataAttr: "data-astro-icon", // or false to disable
+	dataAttr: 'data-astro-icon', // or false to disable
 });
 ```
 
@@ -501,12 +498,12 @@ icon:import:<hash>     icon:import:0dcf112ac3f0
 
 ```js
 iconBridge({
-  symbolId: {
-    prefix: "icon",
-    namespace: "app",
-    format: "name", // "name" | "hash" | "name-hash"
-    hashLength: 12,
-  },
+	symbolId: {
+		prefix: 'icon',
+		namespace: 'app',
+		format: 'name', // "name" | "hash" | "name-hash"
+		hashLength: 12,
+	},
 });
 ```
 
@@ -523,9 +520,9 @@ Controls how icons reach the browser.
 
 ```js
 iconBridge({
-  sprite: {
-    mode: "embedded", // "dynamic" (default), "inline", or "embedded"
-  },
+	sprite: {
+		mode: 'embedded', // "dynamic" (default), "inline", or "embedded"
+	},
 });
 ```
 
@@ -537,30 +534,30 @@ iconBridge({
 Override default SVGO behavior. See [SVGO configuration](https://github.com/svg/svgo#configuration).
 
 ```js
-import { defineConfig } from "astro/config";
-import iconBridge from "icon-bridge";
+import { defineConfig } from 'astro/config';
+import iconBridge from 'icon-bridge';
 
 export default defineConfig({
-  integrations: [
-    iconBridge({
-      svgoOptions: {
-        multipass: true,
-        plugins: [
-          {
-            name: "preset-default",
-            params: {
-              overrides: {
-                inlineStyles: {
-                  onlyMatchedOnce: false,
-                },
-                removeDoctype: false,
-              },
-            },
-          },
-        ],
-      },
-    }),
-  ],
+	integrations: [
+		iconBridge({
+			svgoOptions: {
+				multipass: true,
+				plugins: [
+					{
+						name: 'preset-default',
+						params: {
+							overrides: {
+								inlineStyles: {
+									onlyMatchedOnce: false,
+								},
+								removeDoctype: false,
+							},
+						},
+					},
+				],
+			},
+		}),
+	],
 });
 ```
 

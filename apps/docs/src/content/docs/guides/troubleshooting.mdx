@@ -3,7 +3,7 @@ title: Troubleshooting
 description: Solutions to common errors and unexpected behaviour with Icon Bridge.
 ---
 
-import { Aside } from "@astrojs/starlight/components";
+import { Aside } from '@astrojs/starlight/components';
 
 This page covers the most common problems and how to fix them. If your issue is not listed here, [open an issue](https://github.com/chrismerkand/icon-bridge/issues) with a minimal reproduction.
 
@@ -35,11 +35,7 @@ Two string entries in `sources` share the same icon name. Rename one file, or us
 
 ```js title="astro.config.mjs"
 iconBridge({
-  sources: [
-    "src/icons",
-    { dir: "src/brand-icons", prefix: "brand" },
-    { dir: "src/ui-icons", prefix: "ui" },
-  ],
+	sources: ['src/icons', { dir: 'src/brand-icons', prefix: 'brand' }, { dir: 'src/ui-icons', prefix: 'ui' }],
 });
 ```
 
@@ -64,9 +60,9 @@ The package ships type definitions for `?icon` imports. Add them to your TypeScr
 
 ```json title="tsconfig.json"
 {
-  "compilerOptions": {
-    "types": ["icon-bridge/svg-icon"]
-  }
+	"compilerOptions": {
+		"types": ["icon-bridge/svg-icon"]
+	}
 }
 ```
 
@@ -144,8 +140,8 @@ Or in CSS:
 
 ```css
 [data-icon] {
-  width: 1.5rem;
-  height: 1.5rem;
+	width: 1.5rem;
+	height: 1.5rem;
 }
 ```
 
@@ -155,14 +151,14 @@ The source SVG uses a hard-coded fill value instead of `currentColor`. Fix this 
 
 ```js title="astro.config.mjs"
 iconBridge({
-  svgoOptions: {
-    plugins: [
-      {
-        name: "convertColors",
-        params: { currentColor: true },
-      },
-    ],
-  },
+	svgoOptions: {
+		plugins: [
+			{
+				name: 'convertColors',
+				params: { currentColor: true },
+			},
+		],
+	},
 });
 ```
 
@@ -202,10 +198,10 @@ If you need to style inner paths or circles directly, render the icon inline so 
 The Astro `Icon` component only works in `.astro` files. Use the framework-specific entry instead:
 
 ```tsx
-import { Icon } from "icon-bridge/astro/react"; // React / Preact
-import { Icon } from "icon-bridge/astro/vue"; // Vue
-import { Icon } from "icon-bridge/astro/svelte"; // Svelte
-import { Icon } from "icon-bridge/astro/solid"; // Solid
+import { Icon } from 'icon-bridge/astro/react'; // React / Preact
+import { Icon } from 'icon-bridge/astro/vue'; // Vue
+import { Icon } from 'icon-bridge/astro/svelte'; // Svelte
+import { Icon } from 'icon-bridge/astro/solid'; // Solid
 ```
 
 See [Framework icons in Astro](/guides/frameworks/) for Astro setup, or [Framework entries](/guides/pure-frameworks/) for standalone apps and libraries.
@@ -238,7 +234,7 @@ The explicit default loads only icons listed in `include`. Add every needed icon
 
 ```js title="astro.config.mjs"
 iconBridge({
-  include: ["mdi:account", "mdi:home", "mdi:menu"],
+	include: ['mdi:account', 'mdi:home', 'mdi:menu'],
 });
 ```
 

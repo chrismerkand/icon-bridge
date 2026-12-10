@@ -1,11 +1,11 @@
 {
-  "compilerOptions": {
-    "declaration": true,
-    "emitDeclarationOnly": false,
-    "strict": true,
-    "moduleResolution": "bundler",
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "verbatimModuleSyntax": true
-  }
+	"compilerOptions": {
+		"declaration": true,
+		"emitDeclarationOnly": false,
+		"strict": true,
+		"moduleResolution": "bundler",
+		"esModuleInterop": true,
+		"skipLibCheck": true,
+		"verbatimModuleSyntax": true
+	}
 }

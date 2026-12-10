@@ -1,5 +1,5 @@
-import { createIcon } from "./index";
-import { astroRuntime } from "../shared/astro-runtime";
+import { astroRuntime } from '../shared/astro-runtime';
+import { createIcon } from './index';
 
 const Icon = createIcon(astroRuntime);
 

@@ -1,69 +1,58 @@
-import { describe, expect, it } from "vitest";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
-import { join } from "node:path";
-import { tmpdir } from "node:os";
-import {
-  loadIconSprite,
-  renderIconSprite,
-  writeIconSprite,
-} from "../../src/node.js";
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
 
-const FIXTURES_ROOT = new URL("../fixtures/", import.meta.url);
+import { loadIconSprite, renderIconSprite, writeIconSprite } from '../../src/node.js';
 
-describe("node sprite API", () => {
-  it("loads a sprite from the configured icon directory", async () => {
-    const sprite = await loadIconSprite({
-      root: FIXTURES_ROOT,
-      sources: ["icons"],
-    });
+const FIXTURES_ROOT = new URL('../fixtures/', import.meta.url);
 
-    expect(sprite.symbols.map((symbol) => symbol.name)).toEqual(
-      expect.arrayContaining(["local:monochrome", "local:simple"]),
-    );
-    expect(sprite.inline).toContain('id="icon-sprite"');
-    expect(sprite.external).toContain("local:simple");
-  });
+describe('node sprite API', () => {
+	it('loads a sprite from the configured icon directory', async () => {
+		const sprite = await loadIconSprite({
+			root: FIXTURES_ROOT,
+			sources: ['icons'],
+		});
 
-  it("renders inline and external markup", async () => {
-    const inline = await renderIconSprite(
-      { root: FIXTURES_ROOT, sources: ["icons"] },
-      "inline",
-    );
-    const external = await renderIconSprite(
-      { root: FIXTURES_ROOT, sources: ["icons"] },
-      "external",
-    );
+		expect(sprite.symbols.map((symbol) => symbol.name)).toEqual(
+			expect.arrayContaining(['local:monochrome', 'local:simple']),
+		);
+		expect(sprite.inline).toContain('id="icon-sprite"');
+		expect(sprite.external).toContain('local:simple');
+	});
 
-    expect(inline).toContain('<svg id="icon-sprite"');
-    expect(external).toMatch(/^<svg xmlns=/);
-  });
+	it('renders inline and external markup', async () => {
+		const inline = await renderIconSprite({ root: FIXTURES_ROOT, sources: ['icons'] }, 'inline');
+		const external = await renderIconSprite({ root: FIXTURES_ROOT, sources: ['icons'] }, 'external');
 
-  it("writes an external sprite to disk", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "icon-bridge-node-sprite-"));
-    try {
-      const file = join(dir, "icons.svg");
-      const sprite = await writeIconSprite(file, {
-        root: FIXTURES_ROOT,
-        sources: ["icons"],
-      });
+		expect(inline).toContain('<svg id="icon-sprite"');
+		expect(external).toMatch(/^<svg xmlns=/);
+	});
 
-      expect(await readFile(file, "utf8")).toBe(sprite.external);
-    } finally {
-      await rm(dir, { recursive: true, force: true });
-    }
-  });
+	it('writes an external sprite to disk', async () => {
+		const dir = await mkdtemp(join(tmpdir(), 'icon-bridge-node-sprite-'));
+		try {
+			const file = join(dir, 'icons.svg');
+			const sprite = await writeIconSprite(file, {
+				root: FIXTURES_ROOT,
+				sources: ['icons'],
+			});
 
-  it("tree-shakes sprites when selection is listed", async () => {
-    const sprite = await loadIconSprite({
-      root: FIXTURES_ROOT,
-      sources: ["icons"],
-      selection: "listed",
-      include: ["simple"],
-    });
+			expect(await readFile(file, 'utf8')).toBe(sprite.external);
+		} finally {
+			await rm(dir, { recursive: true, force: true });
+		}
+	});
 
-    expect(sprite.symbols.map((symbol) => symbol.name)).toEqual([
-      "local:simple",
-    ]);
-    expect(sprite.external).not.toContain("monochrome");
-  });
+	it('tree-shakes sprites when selection is listed', async () => {
+		const sprite = await loadIconSprite({
+			root: FIXTURES_ROOT,
+			sources: ['icons'],
+			selection: 'listed',
+			include: ['simple'],
+		});
+
+		expect(sprite.symbols.map((symbol) => symbol.name)).toEqual(['local:simple']);
+		expect(sprite.external).not.toContain('monochrome');
+	});
 });
