@@ -1,0 +1,519 @@
+# icon-bridge — Full Documentation
+
+> Build-time SVG icon system for React, Vue, Svelte, Preact, Solid, and Astro. Local `.svg` files, Iconify sets, `?icon` imports, automatic sprites, and SVGO optimization — with **no separate icon-data service or fetch layer**. Static Astro builds ship no icon-specific client JavaScript; hydrated framework icons and Astro dev/server output use small sprite helpers. Framework entries are the primary API; Astro adds an integration, an Astro component, and island entries.
+>
+> Homepage: https://chrismerkand.github.io/icon-bridge/ · npm: https://www.npmjs.com/package/icon-bridge · GitHub: https://github.com/chrismerkand/icon-bridge
+
+## Is this astro-icon? No — read this first
+
+`icon-bridge` is a **separate package** from the older `astro-icon`. It does everything `astro-icon` does for Astro and adds native entries for React, Vue, Svelte, Preact, and Solid.
+
+| Feature | icon-bridge | astro-icon |
+| --- | :---: | :---: |
+| Local SVG files | ✓ | ✓ |
+| Iconify sets (`@iconify-json/*`) | ✓ | ✓ |
+| Build-time optimization (SVGO) | ✓ | ✓ |
+| Sprites (`<symbol>` / `<use>`) | ✓ | ✓ |
+| `data-icon` CSS attribute | ✓ | ✓ |
+| `?icon` single-file SVG import | ✓ | — |
+| Framework entries (React / Vue / Svelte / Preact / Solid) | ✓ | — |
+| Named prefix sources (`sources`) | ✓ | — |
+| SSR `include` bundle filter | ✓ | — |
+
+Framework install: `npm install icon-bridge`. Astro install: `npx astro add icon-bridge`. Framework import: `import { Icon } from "icon-bridge/react"` (or `/vue`, `/svelte`, `/preact`, `/solid`). Astro component: `import { Icon } from "icon-bridge/astro"`.
+
+---
+
+## Getting Started
+
+`icon-bridge` provides native framework entries for React, Vue, Svelte, Preact, Solid, and Astro. All frameworks share the same icon pipeline: local SVGs, Iconify sets, `?icon` imports, shared sprites, and build-time optimization.
+
+Framework entries are the primary API. Astro uses an integration, an Astro component for `.astro` files, and island entries for framework components.
+
+### 1. Install
+
+```sh
+npm install icon-bridge   # or: pnpm add icon-bridge / yarn add icon-bridge
+```
+
+In Astro, `npx astro add icon-bridge` installs and registers the integration automatically.
+
+### 2. Connect your setup
+
+Framework app (React, Vue, Svelte, Preact, Solid):
+
+```ts
+// vite.config.ts
+import { defineConfig } from "vite";
+import iconBridge from "icon-bridge/vite";
+
+export default defineConfig({
+  plugins: [iconBridge({ sources: ["src/icons"], include: ["lucide:search"] })],
+});
+```
+
+Wrap the app with `IconProvider` using `virtual:icon-bridge`. See https://chrismerkand.github.io/icon-bridge/guides/pure-frameworks/ for each framework.
+
+Astro app:
+
+```js
+// astro.config.mjs
+import { defineConfig } from "astro/config";
+import iconBridge from "icon-bridge";
+
+export default defineConfig({
+  integrations: [iconBridge({ selection: "all" })],
+});
+```
+
+`selection: "all"` keeps the quick-start examples working without listing every icon. In production, remove it and list every icon in `include`; the default is `selection: "listed"`.
+
+### 3. Add icons
+
+Place `.svg` files under `src/icons/` (the default). Subfolders work — `src/icons/logos/astro.svg` is referenced as `logos/astro`.
+
+### 4. Render an icon
+
+Framework entry:
+
+```tsx
+import { Icon, IconProvider } from "icon-bridge/react";
+import { runtime } from "virtual:icon-bridge";
+
+<IconProvider runtime={runtime}>
+  <Icon name="lucide:search" size={20} />
+</IconProvider>;
+```
+
+Astro `.astro` file:
+
+```astro
+---
+import { Icon } from "icon-bridge/astro";
+---
+
+<Icon name="my-icon" />
+```
+
+Astro island:
+
+```tsx
+import { Icon } from "icon-bridge/astro/react";
+
+<Icon name="mdi:account" size={24} />;
+```
+
+### Quick reference
+
+| Task | What to do |
+| --- | --- |
+| Add a local icon | Drop a `.svg` file in `src/icons/` |
+| Use an Iconify icon | Install `@iconify-json/<set>`, then `name="set:icon"` |
+| Render in React/Vue/Svelte/Preact/Solid | Import from `icon-bridge/<framework>` |
+| Render in Astro `.astro` | Import from `icon-bridge/astro` |
+| Render in an Astro island | Import from `icon-bridge/astro/<framework>` |
+| Change icon color | `class` / `className` or `color` CSS — needs `currentColor` in the SVG |
+| Change icon size | `size={24}` or `width`/`height` props |
+| Fix TypeScript error on `?icon` | Add `/// <reference types="icon-bridge/svg-icon" />` to `src/env.d.ts` |
+| Shrink the icon bundle | List every needed icon in `include` |
+
+### Updating
+
+Install the latest manually: `npm install icon-bridge@latest`.
+
+---
+
+## Features
+
+A **build-time** SVG icon system for React, Vue, Svelte, Preact, Solid, and Astro. Icons are resolved and optimized ahead of rendering. Non-inline icons render as `<symbol>` / `<use>` sprites. Static Astro builds ship no icon-specific client JavaScript; hydrated framework components only register sprite symbols.
+
+### Local SVG files
+
+Place `.svg` files anywhere under your configured icon directory (`src/icons/` by default). Picked up automatically — no manual registration.
+
+```astro
+<Icon name="logo" />
+<Icon name="logos/astro" />
+```
+
+### Iconify icon sets
+
+Install any `@iconify-json/*` package and reference icons with `set:icon-name`:
+
+```sh
+npm install @iconify-json/mdi
+```
+
+```astro
+<Icon name="mdi:account" size={24} title="Account" />
+```
+
+Browse sets at https://icon-sets.iconify.design/ or https://icones.js.org/. Mix local icons and Iconify sets freely.
+
+### Framework entries
+
+The native framework entries are the primary API:
+
+```text
+icon-bridge/react
+icon-bridge/vue
+icon-bridge/svelte
+icon-bridge/preact
+icon-bridge/solid
+```
+
+Wrap the app in `IconProvider` with a runtime:
+
+```tsx
+import { Icon, IconProvider } from "icon-bridge/solid";
+import { runtime } from "virtual:icon-bridge";
+
+<IconProvider runtime={runtime}>
+  <Icon name="lucide:search" size={20} />
+</IconProvider>;
+```
+
+With the default `selection: "listed"`, add `lucide:search` to `include` or use `selection: "all"` for a demo.
+
+For component libraries, bake a runtime and use `createIcon`:
+
+```ts
+import { writeIconRuntime } from "icon-bridge/node";
+
+await writeIconRuntime("src/components/icon/icon-runtime.ts", {
+  sources: ["src/icons"],
+  include: ["lucide:search", "lucide:menu"],
+  selection: "listed",
+});
+```
+
+`icon-bridge/node` defaults to `selection: "all"`; set `selection: "listed"` when you want `include` to filter the baked runtime.
+
+```tsx
+import { createIcon, IconProvider } from "icon-bridge/solid";
+import { runtime } from "./icon-runtime";
+
+export const Icon = createIcon(runtime);
+export { IconProvider };
+```
+
+`createIcon(runtime)` is available for React, Vue, Svelte, Preact, and Solid. It merges a provider runtime with the baked default when one is present, so apps can add arbitrary icons without losing the library’s own icons. Svelte libraries use it inside a wrapper component.
+
+Build-time sprites can be generated without a bundler:
+
+```ts
+import { loadIconSprite, writeIconSprite } from "icon-bridge/node";
+
+const sprite = await loadIconSprite({
+  sources: ["src/icons"],
+  include: ["lucide:search", "lucide:menu"],
+  selection: "listed",
+});
+
+await writeIconSprite("public/icons.svg", {
+  sources: ["src/icons"],
+  include: ["lucide:search", "lucide:menu"],
+  selection: "listed",
+});
+```
+
+`generateSprite()` and `renderSprite()` are also available from `icon-bridge/core`. The loaded collections are narrowed by `include` and `selection`, so the sprite only contains selected icons and their alias targets.
+
+Vite apps can use `icon-bridge/vite` to provide `virtual:icon-bridge` and `?icon` support:
+
+```ts
+import { defineConfig } from "vite";
+import solid from "vite-plugin-solid";
+import iconBridge from "icon-bridge/vite";
+
+export default defineConfig({
+  plugins: [solid(), iconBridge({ include: ["lucide:search"] })],
+});
+```
+
+### Framework icons in Astro
+
+`Icon` from `icon-bridge/astro` is an Astro component and only works in `.astro` files. For React, Vue, Svelte, Preact, or Solid components inside Astro islands, import from the matching subpath:
+
+| Framework | Import |
+| --- | --- |
+| React | `import { Icon } from "icon-bridge/astro/react"` |
+| Vue | `import { Icon } from "icon-bridge/astro/vue"` |
+| Svelte | `import { Icon } from "icon-bridge/astro/svelte"` |
+| Preact | `import { Icon } from "icon-bridge/astro/preact"` |
+| Solid | `import { Icon } from "icon-bridge/astro/solid"` |
+
+Solid support targets Solid 2: install `solid-js@2` and `@solidjs/web` alongside the matching integration.
+
+Framework icons use the same shared sprite system as the Astro component. During SSR each icon emits a fallback `<symbol>` inside the rendered `<svg>`; on the client the component registers the symbol in `#icon-sprite` and renders a `<use>`. Pass `inline` to render a full inline `<svg>` instead.
+
+Astro can pass its runtime to a library provider with `icon-bridge/astro/runtime`:
+
+```tsx
+import { IconProvider } from "your-library";
+import { runtime } from "icon-bridge/astro/runtime";
+```
+
+### SVG imports (`?icon`)
+
+Import a single `.svg` as Iconify-compatible icon data with the `?icon` query — useful when the file lives outside a shared icon directory:
+
+```astro
+---
+import { Icon } from "icon-bridge/astro";
+import mark from "../assets/mark.svg?icon";
+---
+
+<Icon icon={mark} title="Mark" />
+```
+
+The same `icon` prop works in framework entries and Astro components.
+
+### Sprites
+
+Every non-inline icon renders as a `<symbol>` / `<use>` pair, even when used only once. The first use of an icon on a page emits the symbol; later uses share it — smaller HTML on icon-heavy pages, no configuration needed. Symbols use deterministic IDs: `icon:<set>:<name>` for registry icons and `icon:import:<hash>` for `?icon` imports. Internal SVG IDs are rewritten deterministically and scoped to the symbol, and the `symbolId` option can change the prefix, add a namespace, or use content-addressed IDs.
+
+The same sprite is shared with framework entries and Astro island entries. Set `inline` on the Astro `Icon`, or `inline` on a framework component, to bypass the sprite and render a full inline `<svg>`.
+
+### Runtime behavior
+
+There is no separate icon-data service or icon-resolver request. What runs in the browser depends on the rendering mode:
+
+- **Static Astro builds without hydrated framework components** — icons are resolved while rendering and symbols are collected at build time. Static pages ship no icon-specific client JavaScript.
+- **Astro dev and server output** — the integration injects a small helper that relocates `<symbol>` elements into `#icon-sprite` on page load.
+- **Hydrated framework components** — non-inline, non-external icons call `registerSymbol()` to add the symbol to `#icon-sprite` and remove the SSR fallback.
+- **Pure framework apps** — the icon component and runtime data execute inside the framework’s normal bundle.
+- **`inline`** — inline SVG with no sprite registration.
+- **External sprites** — known icons skip registration; runtime/provider icons and `?icon` imports not in the sprite fall back inline.
+
+### SVGO optimization
+
+All local `.svg` files pass through [SVGO](https://github.com/svg/svgo) at build time (removes metadata, comments, redundant attributes). Tune via `svgoOptions`:
+
+```js
+iconBridge({
+  svgoOptions: {
+    multipass: true,
+    plugins: [{ name: "preset-default" }],
+  },
+})
+```
+
+### Multiple icon directories
+
+Map named prefixes to directories with `sources`:
+
+```js
+iconBridge({
+  sources: [
+    "src/icons",
+    { dir: "src/brand-icons", prefix: "brand" },
+    { dir: "src/flag-icons", prefix: "flags" },
+  ],
+  include: ["brand:logo", "flags:us"],
+})
+```
+
+```astro
+<Icon name="brand:logo" />
+<Icon name="flags:us" />
+```
+
+### CSS styling via `data-icon`
+
+Every icon rendered with `name` gets a `data-icon` attribute matching the icon name — a CSS hook with no extra classes:
+
+```css
+[data-icon] { width: 1em; height: 1em; }
+[data-icon="mdi:account"] { color: var(--color-brand); }
+```
+
+Icons imported with `?icon` use a stable marker instead of a file name: the Astro component sets `data-icon="import:<hash>"`, while framework components set `data-icon="icon-bridge:import"`.
+
+Rename this attribute with the `dataAttr` option (e.g. `dataAttr: "data-astro-icon"`) if `data-icon` collides with another library, or set `dataAttr: false` to disable it. See the `dataAttr` entry under Configuration Reference.
+
+### UnoCSS
+
+UnoCSS uses the same `class` / `className` props. Install the official Astro integration:
+
+```sh
+pnpm add -D unocss @unocss/astro
+```
+
+```js
+// astro.config.mjs
+import { defineConfig } from "astro/config";
+import UnoCSS from "unocss/astro";
+import iconBridge from "icon-bridge";
+
+export default defineConfig({
+  integrations: [UnoCSS(), iconBridge({ selection: "all" })],
+});
+```
+
+```ts
+// uno.config.ts
+import { defineConfig, presetWind4 } from "unocss";
+
+export default defineConfig({
+  presets: [presetWind4()],
+});
+```
+
+`@unocss/astro` injects `uno.css` by default. Use `injectEntry: false` and import `uno.css` yourself if you only want UnoCSS on specific pages. React and Preact use `className`; Vue, Svelte, and Solid use `class`.
+
+```astro
+<Icon name="mdi:account" class="size-6 text-primary shrink-0" />
+```
+
+### SSR bundle control
+
+`include` is the complete icon allowlist. In `output: 'server'` it also limits the server bundle; in static builds it limits build-time data and the generated `Icon` name union. Unlisted icons are unavailable. Use it to keep large sets under control:
+
+```js
+iconBridge({
+  include: ["mdi:account", "mdi:account-plus", "mdi:home"],
+})
+```
+
+---
+
+## Configuration Reference
+
+Pass options to `iconBridge({ … })` in `astro.config.mjs`. All options are optional.
+
+### `include`
+
+- **Type:** `string[]`
+- **Default:** `[]`
+
+The complete icon allowlist. Bare names map to the `local` set; prefixed names select an icon set. Use `prefix:*` to include an entire set deliberately. With the default `selection: "listed"`, only listed icons and packs are loaded. Set `selection: "all"` to load every installed `@iconify-json/*` package.
+
+```js
+iconBridge({
+  include: ["mdi:account", "mdi:account-plus", "mdi:account-minus"],
+})
+```
+
+### `selection`
+
+- **Type:** `"listed" | "all"`
+- **Default:** `"listed"` for the Astro and Vite integrations, `"all"` for `icon-bridge/core` and `icon-bridge/node`
+
+`"listed"` keeps only the icons in `include`. `"all"` loads every configured icon and ignores `include`. The core resolver and Node APIs default to `"all"` because library runtimes often resolve icon names dynamically.
+
+### `sources`
+
+- **Type:** `string | { dir: string; prefix?: string } | Array<string | { dir: string; prefix?: string }>`
+- **Default:** `["src/icons"]`
+
+Configure local icon directories. String entries merge into the default `local` set. Objects with a `prefix` create named sets.
+
+```js
+iconBridge({
+  sources: [
+    "src/icons",
+    "src/assets/icons",
+    { dir: "src/brand-icons", prefix: "brand" },
+    { dir: "src/ui-icons", prefix: "ui" },
+  ],
+})
+```
+
+- If `sources` is omitted, the default is `["src/icons"]`.
+- If `sources` is provided, the default directory is not added implicitly.
+- Duplicate local paths or duplicate prefixes fail the build.
+
+```astro
+<Icon name="brand:logo" />
+<Icon name="ui:menu" />
+```
+
+### `svgoOptions`
+
+- **Type:** SVGO `Config` object
+- **Default:** SVGO runs with `preset-default`
+
+Override the SVGO config used on local `.svg` files at build time. If icons appear invisible or ignore CSS `color`, the source SVG likely has a hard-coded fill — add the `convertColors` plugin to replace it with `currentColor`:
+
+```js
+iconBridge({
+  svgoOptions: {
+    multipass: true,
+    plugins: [
+      { name: "preset-default", params: { overrides: { removeDoctype: false } } },
+      { name: "convertColors", params: { currentColor: true } },
+    ],
+  },
+})
+```
+
+### `dataAttr`
+
+- **Type:** `string | false`
+- **Default:** `"data-icon"`
+
+Name of the data attribute exposed on every rendered icon SVG (set to the icon name, e.g. `mdi:home`). Use it to rename the attribute when `data-icon` clashes with another UI library (such as shadcn/ui), or set it to `false` to disable the attribute entirely. Applies across all renderers — Astro, React, Vue, Svelte, Preact, and Solid.
+
+```js
+iconBridge({ dataAttr: "data-astro-icon" }) // <svg data-astro-icon="mdi:home" />
+iconBridge({ dataAttr: false })             // no data attribute emitted
+```
+
+If you rename the attribute, update your CSS selectors to match (e.g. `[data-astro-icon] { … }`).
+
+### `symbolId`
+
+- **Type:** `{ prefix?: string; namespace?: string; format?: "name" | "hash" | "name-hash"; hashLength?: number }`
+- **Default:** `{ prefix: "icon", namespace: "", format: "name", hashLength: 12 }`
+
+Controls generated `<symbol>` IDs. Named icons default to `icon:<set>:<name>`; `?icon` imports always use a content hash such as `icon:import:0dcf112ac3f0`.
+
+- `prefix` changes the first segment.
+- `namespace` adds an optional segment, for example `icon:app:lucide:home`.
+- `format: "name"` keeps readable, stable IDs; `"hash"` uses content-addressed IDs; `"name-hash"` includes both.
+- `hashLength` keeps 4–16 hex characters from content hashes.
+
+Internal SVG IDs such as clip paths and gradients are rewritten deterministically and scoped to the symbol. `data-icon` remains human-readable.
+
+```js
+iconBridge({
+  symbolId: {
+    prefix: "icon",
+    namespace: "app",
+    format: "name",
+    hashLength: 12,
+  },
+})
+```
+
+### `sprite`
+
+- **Type:** `{ mode?: "inline" | "external"; fileName?: string; basePath?: string }`
+- **Default:** `{ mode: "inline", fileName: "icons" }`
+
+Controls inline versus external sprite output. `external` emits a content-hashed asset such as `icons.<hash>.svg`; components reference it as `<url>#<symbol-id>`. External sprites are opt-in because external `<use>` has styling and browser limitations around `currentColor`, CSS variables, shadow DOM, and cross-origin assets. Icons present in the sprite use the external URL; runtime/provider icons and `?icon` imports not present in the sprite fall back to the inline symbol path.
+
+```js
+iconBridge({
+  sprite: {
+    mode: "external",
+    fileName: "icons",
+    basePath: "/assets/",
+  },
+})
+```
+
+---
+
+## More guides (full text online)
+
+- Framework entries: https://chrismerkand.github.io/icon-bridge/guides/pure-frameworks/
+- Local & Iconify icons: https://chrismerkand.github.io/icon-bridge/guides/customization/
+- SVG imports (?icon): https://chrismerkand.github.io/icon-bridge/guides/icon-imports/
+- CSS & styling: https://chrismerkand.github.io/icon-bridge/guides/styling/
+- Deployment & SSR bundles: https://chrismerkand.github.io/icon-bridge/guides/deployment/
+- Troubleshooting: https://chrismerkand.github.io/icon-bridge/guides/troubleshooting/
+- Astro integration: https://chrismerkand.github.io/icon-bridge/guides/astro-integration/
+- Astro Icon component: https://chrismerkand.github.io/icon-bridge/guides/components/
+- Framework icons in Astro: https://chrismerkand.github.io/icon-bridge/guides/frameworks/

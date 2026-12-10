@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://chrismerkand.github.io/icon-bridge/sitemap-index.xml

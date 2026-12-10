@@ -1,0 +1,39 @@
+{
+  "name": "icon-bridge-monorepo",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "pnpm --filter icon-bridge --filter site run build",
+    "dev": "pnpm -r run dev",
+    "test": "pnpm --filter icon-bridge run test",
+    "test:coverage": "pnpm --filter icon-bridge run test:coverage",
+    "lint": "prettier --check \"**/*.{js,ts,md,json}\"",
+    "format": "prettier --write \"**/*.{js,ts,md,json}\"",
+    "check:package": "pnpm --filter icon-bridge build && pnpm exec publint packages/icon-bridge && pnpm exec attw --pack packages/icon-bridge --profile esm-only --exclude-entrypoints ./astro ./astro/runtime ./astro/react ./astro/preact ./astro/solid ./astro/svelte ./astro/vue ./react ./preact ./solid ./svelte ./vue ./runtime ./svg-icon",
+    "version": "changeset version && pnpm install --no-frozen-lockfile --lockfile-only"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chrismerkand/icon-bridge.git"
+  },
+  "keywords": [],
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/chrismerkand/icon-bridge/issues"
+  },
+  "homepage": "https://github.com/chrismerkand/icon-bridge#readme",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "packageManager": "pnpm@12.28.0",
+  "dependencies": {
+    "@changesets/changelog-github": "^0.4.2",
+    "@changesets/cli": "^2.18.1"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "prettier": "^3.8.4",
+    "publint": "^0.3.25"
+  }
+}

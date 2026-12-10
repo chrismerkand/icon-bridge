@@ -1,0 +1,257 @@
+---
+title: Troubleshooting
+description: Solutions to common errors and unexpected behaviour with Icon Bridge.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+This page covers the most common problems and how to fix them. If your issue is not listed here, [open an issue](https://github.com/chrismerkand/icon-bridge/issues) with a minimal reproduction.
+
+---
+
+## Build errors
+
+### "Icon not found: …"
+
+The integration could not locate an icon by the name you passed.
+
+**Common causes and fixes:**
+
+| Cause                                            | Fix                                                                                             |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| File name does not match `name` prop             | `src/icons/close-x.svg` must be `name="close-x"`, not `name="close_x"`                          |
+| File is in a subfolder but `name` omits the path | `src/icons/logos/astro.svg` → `name="logos/astro"`                                              |
+| `sources` points to a non-existent path          | Check the path in `astro.config.mjs` and confirm the folder exists                              |
+| Iconify icon name has a typo                     | Verify the exact `set:icon-name` on [Iconify Icon Sets](https://icon-sets.iconify.design/)      |
+| `@iconify-json/*` package is not installed       | Install the `@iconify-json/<set>` package (see [Local & Iconify icons](/guides/customization/)) |
+
+### Duplicate icon name across directories
+
+```
+Error: Duplicate icon key "logo" found in merged source directories.
+```
+
+Two string entries in `sources` share the same icon name. Rename one file, or use named [`sources`](/reference/configuration/#sources) with prefixes so they never collide:
+
+```js title="astro.config.mjs"
+iconBridge({
+  sources: [
+    "src/icons",
+    { dir: "src/brand-icons", prefix: "brand" },
+    { dir: "src/ui-icons", prefix: "ui" },
+  ],
+});
+```
+
+Then reference them as `brand:logo` and `ui:logo`.
+
+### TypeScript error on `*.svg?icon` import
+
+```
+Cannot find module '../assets/logo.svg?icon' or its corresponding type declarations.
+```
+
+The package ships type definitions for `?icon` imports. Add them to your TypeScript setup using **one** of these two approaches:
+
+**Option A — `src/env.d.ts` (recommended for Astro projects):**
+
+```ts title="src/env.d.ts"
+/// <reference types="astro/client" />
+/// <reference types="icon-bridge/svg-icon" />
+```
+
+**Option B — `tsconfig.json` `types` array:**
+
+```json title="tsconfig.json"
+{
+  "compilerOptions": {
+    "types": ["icon-bridge/svg-icon"]
+  }
+}
+```
+
+After adding the reference, restart your TypeScript server (`Ctrl+Shift+P → TypeScript: Restart TS Server` in VS Code / Cursor).
+
+---
+
+## Prop conflicts
+
+### Both `name` and `icon` are passed
+
+Passing both props at the same time is not supported. All components — Astro and framework entries — throw:
+
+```
+Error: [icon-bridge] Use either "name" or "icon", not both.
+```
+
+**Fix:** Remove whichever prop you did not intend to use.
+
+```astro
+<!-- Correct: name only -->
+<Icon name="mdi:account" />
+
+<!-- Correct: icon only -->
+<Icon icon={importedIcon} />
+
+<!-- Wrong: both at once -->
+<Icon name="mdi:account" icon={importedIcon} />
+```
+
+### Both `size` and `width`/`height` are passed
+
+`size` is a shorthand that sets both `width` and `height` when neither is explicitly provided. If you also pass `width` or `height`, those explicit values take priority and `size` is used only as a fallback for the axis that was left unset. A dev-mode console warning is logged:
+
+```
+[icon-bridge] Use either "size" or "width"/"height", not both. "width"/"height" takes priority.
+```
+
+**Fix:** Use one or the other, not both.
+
+```astro
+<!-- Correct: size only (sets both axes to 32) -->
+<Icon name="mdi:account" size={32} />
+
+<!-- Correct: explicit width + height -->
+<Icon name="mdi:account" width={48} height={48} />
+
+<!-- Correct: mix intentionally (width=48, height falls back to size=32) -->
+<Icon name="mdi:account" size={32} width={48} />
+
+<!-- Avoid: likely a mistake — results in width=48, height=32 -->
+<Icon name="mdi:account" size={32} width={48} height={32} />
+```
+
+---
+
+## Icons render but look wrong
+
+### Icon is invisible or a blank box
+
+1. **The SVG uses a fixed `fill` colour** that matches your background. Try `fill="currentColor"` in the source SVG, or override it with `svgoOptions` (see [Configuration](/reference/configuration/#svgooptions)).
+2. **No `width`/`height`** — the element collapses to 0 × 0. Set `size`, `width`, or `height` on the component, or target `[data-icon]` with CSS dimensions.
+3. **The `@iconify-json/*` package is missing** — the icon resolves as empty. Install the set package.
+
+### Icon is the wrong size
+
+The `Icon` component defaults to the SVG's own `viewBox` dimensions. Override explicitly:
+
+```astro
+<Icon name="mdi:account" size={24} />
+<Icon name="mdi:account" width={32} height={32} />
+```
+
+Or in CSS:
+
+```css
+[data-icon] {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+```
+
+### Icon color does not change with `color` or utility `text-*` classes
+
+The source SVG uses a hard-coded fill value instead of `currentColor`. Fix this with an SVGO plugin:
+
+```js title="astro.config.mjs"
+iconBridge({
+  svgoOptions: {
+    plugins: [
+      {
+        name: "convertColors",
+        params: { currentColor: true },
+      },
+    ],
+  },
+});
+```
+
+This replaces any `fill` or `stroke` values with `currentColor` so CSS `color` controls the icon colour.
+
+### Sprite icon (`<use>`) does not pick up CSS in a `<style>` block
+
+A `<use>` reference creates a shadow tree. CSS selectors from the document — including `:global(…)` — cannot target elements **inside** the referenced `<symbol>`. `:global()` only bypasses Astro’s scoping; it does not cross the shadow boundary.
+
+Use inherited values such as `currentColor` or CSS custom properties on the root `<svg>`:
+
+```astro
+<Icon name="logo" class="text-brand" />
+```
+
+If you need to style inner paths or circles directly, render the icon inline so the SVG contents are in the light DOM:
+
+```astro
+<Icon name="logo" inline />
+```
+
+```astro
+<style>
+  /* Inline SVG: now the path is in the document. */
+  :global([data-icon="logo"] path) {
+    stroke-width: 2;
+  }
+</style>
+```
+
+---
+
+## Framework icons in Astro
+
+### Icon from `icon-bridge/astro` does not work inside a `.tsx` / `.vue` / `.svelte` file
+
+The Astro `Icon` component only works in `.astro` files. Use the framework-specific entry instead:
+
+```tsx
+import { Icon } from "icon-bridge/astro/react"; // React / Preact
+import { Icon } from "icon-bridge/astro/vue"; // Vue
+import { Icon } from "icon-bridge/astro/svelte"; // Svelte
+import { Icon } from "icon-bridge/astro/solid"; // Solid
+```
+
+See [Framework icons in Astro](/guides/frameworks/) for Astro setup, or [Framework entries](/guides/pure-frameworks/) for standalone apps and libraries.
+
+### `No icon collections are available`
+
+The framework entries (`icon-bridge/react`, `/vue`, `/svelte`, `/preact`, `/solid`) need a runtime. Either:
+
+- Wrap the app in `IconProvider` with a runtime,
+- Use `createIcon(runtime)` with a generated runtime, or
+- In Astro, import from `icon-bridge/astro/{framework}` instead.
+
+### Icon renders on server but is missing in the browser after hydration
+
+Framework icons use the shared sprite system: SSR emits a fallback `<symbol>` inside the rendered `<svg>`, and the client registers the symbol in `#icon-sprite` before rendering a `<use>`. If the icon disappears after hydration, check:
+
+1. The `client:*` directive is set on the island component wrapping the icon.
+2. The framework peer package (`react`, `vue`, etc.) is installed.
+3. The `@astrojs/*` framework integration is registered in `astro.config.mjs`.
+4. The `#icon-sprite` registration is running in the browser (check for errors in the console).
+5. Use `inline` on the framework component to confirm the icon data itself is present; if the inline version works, the issue is in sprite registration or hydration.
+
+---
+
+## Server / SSR deployments
+
+### Server bundle is very large after adding Iconify sets
+
+The explicit default loads only icons listed in `include`. Add every needed icon so it is available in dev, static builds, and server output:
+
+```js title="astro.config.mjs"
+iconBridge({
+  include: ["mdi:account", "mdi:home", "mdi:menu"],
+});
+```
+
+See [Deployment & SSR bundles](/guides/deployment/) for more.
+
+### Iconify icons work in `dev` but are missing in the production server build
+
+`include` is applied in every output mode, including dev. If an icon is missing, confirm it is listed in `include`. With the default `selection: "listed"`, unlisted installed packs are not loaded in either dev or production. Set `selection: "all"` to load every installed `@iconify-json/*` icon.
+
+---
+
+## Still stuck?
+
+- Check the [Configuration reference](/reference/configuration/) for option names and defaults.
+- Search [existing issues](https://github.com/chrismerkand/icon-bridge/issues) — the problem may already be answered.
+- [Open a new issue](https://github.com/chrismerkand/icon-bridge/issues/new) with your `astro.config.mjs`, the `name` value you used, and the error message or unexpected output.

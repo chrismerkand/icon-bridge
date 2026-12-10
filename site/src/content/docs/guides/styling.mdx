@@ -1,0 +1,252 @@
+---
+title: CSS & styling
+description: Color, size, data-icon, Tailwind, UnoCSS, scoped CSS, and framework icons in Astro.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+## `data-icon` (framework entries and Astro)
+
+When you use **`name`**, the root `<svg>` gets **`data-icon="<value>"`** in framework entries, Astro components, and Astro island entries:
+
+| Source     | Example `name`        | `data-icon` value     |
+| ---------- | --------------------- | --------------------- |
+| Local file | `logo`, `logos/astro` | `logo`, `logos/astro` |
+| Iconify    | `mdi:account`         | `mdi:account`         |
+
+When you use **`icon`** (`*.svg?icon`), a stable import marker is used instead of the file name: the Astro component sets **`data-icon="import:<hash>"`**, while framework components set **`data-icon="icon-bridge:import"`**. Prefer a **`class`**, **`id`**, or wrapper element for selectors in that case.
+
+<Aside type="tip">
+  The attribute name is configurable: set
+  [`dataAttr`](/reference/configuration/#dataattr) to rename it (for example
+  `data-astro-icon`) or to `false` to remove it. Examples here assume the
+  default `data-icon`.
+</Aside>
+
+```astro title="src/pages/example.astro"
+---
+import { Icon } from "icon-bridge/astro";
+---
+
+<Icon name="annotation" />
+<Icon name="mdi:account" />
+
+<style>
+  /* All icons on this page */
+  [data-icon] {
+    vertical-align: middle;
+  }
+  /* One local icon */
+  [data-icon="annotation"] {
+    color: crimson;
+  }
+  /* One Iconify icon */
+  [data-icon="mdi:account"] {
+    opacity: 0.85;
+  }
+</style>
+```
+
+Framework entries use the same attribute:
+
+```tsx
+import { Icon } from "icon-bridge/react";
+
+<Icon name="annotation" className="icon" />;
+```
+
+## Color: `currentColor` and `fill`
+
+Many SVGs use **`fill="currentColor"`** (or inherit). In that case, CSS **`color`** (or Tailwind/UnoCSS **`text-*`**) controls the icon color:
+
+```tsx
+import { Icon } from "icon-bridge/react";
+
+<Icon name="logo" className="text-emerald-600" />;
+```
+
+```astro
+---
+import { Icon } from "icon-bridge/astro";
+---
+
+<Icon name="logo" class="text-emerald-600" />
+```
+
+If an icon keeps a fixed fill in the source, you may need to adjust the SVG or SVGO options so it respects `currentColor` — see [Configuration](/reference/configuration/) for **`svgoOptions`**.
+
+## Size
+
+Use **`size`**, **`width`**, or **`height`** on the component. **`size`** sets both dimensions when you want a square icon.
+
+```tsx
+import { Icon } from "icon-bridge/react";
+
+<Icon name="mdi:account" size={32} />;
+<Icon name="mdi:account" width={24} height={32} />;
+```
+
+```astro
+---
+import { Icon } from "icon-bridge/astro";
+---
+
+<Icon name="mdi:account" size={32} />
+<Icon name="mdi:account" width={24} height={32} />
+```
+
+## Scoped `<style>` in `.astro` files
+
+Styles in `<style>` are **scoped** by default. For the Astro `Icon`, the parent’s scope attribute is forwarded through `...rest`, so selectors like `[data-icon]` can match the root `<svg>`. Framework icons in Astro are separate components: style them with global CSS or pass a `class` / `className` instead.
+
+`<use>` creates a shadow tree. CSS selectors from the document, including `:global(...)`, **cannot** target elements inside a sprite `<use>` reference. Use `currentColor`, CSS custom properties on the root `<svg>`, or set the `inline` prop when you need to target inner paths directly.
+
+```astro
+<style>
+  /* Usually fine for the root svg */
+  [data-icon="logo"] {
+    color: var(--brand);
+  }
+</style>
+```
+
+```astro
+<!-- Put the SVG contents in the light DOM before targeting inner elements -->
+<Icon name="logo" inline />
+
+<style>
+  :global([data-icon="logo"] path) {
+    stroke-width: 2;
+  }
+</style>
+```
+
+## Tailwind CSS
+
+Add Tailwind to your framework or Astro project ([Tailwind + Astro](https://docs.astro.build/en/guides/styling/#tailwind)). The `Icon` component forwards **`class`** or **`className`** to the `<svg>`.
+
+```tsx
+import { Icon } from "icon-bridge/react";
+
+<Icon name="logo" className="size-8 text-emerald-600 shrink-0" aria-hidden="true" />;
+```
+
+```astro
+---
+import { Icon } from "icon-bridge/astro";
+---
+
+<Icon name="logo" class="size-8 text-emerald-600 shrink-0" aria-hidden="true" />
+```
+
+Common utilities:
+
+- **Size:** `size-6`, `w-8 h-8`, `h-5 w-auto`
+- **Color:** `text-slate-900`, `text-primary` (if you define `primary` in your theme)
+- **Layout:** `inline-block`, `shrink-0`, `align-middle`
+
+## UnoCSS
+
+[UnoCSS](https://unocss.dev/) works through the same `class` / `className` props. The recommended setup is the official Astro integration:
+
+```sh
+pnpm add -D unocss @unocss/astro
+```
+
+```js title="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import UnoCSS from "unocss/astro";
+import iconBridge from "icon-bridge";
+
+export default defineConfig({
+  integrations: [UnoCSS(), iconBridge({ selection: "all" })],
+});
+```
+
+Create `uno.config.ts` with a preset. `presetWind4` is Tailwind 4 compatible; use `presetWind3` if you are migrating from the older `presetUno`.
+
+```ts title="uno.config.ts"
+import { defineConfig, presetWind4 } from "unocss";
+
+export default defineConfig({
+  presets: [presetWind4()],
+  theme: {
+    colors: {
+      primary: "var(--color-primary)",
+    },
+  },
+});
+```
+
+`@unocss/astro` injects `uno.css` into every page by default. If you only want UnoCSS on some pages, set `UnoCSS({ injectEntry: false })` and import it from those pages instead:
+
+```astro
+---
+import "uno.css";
+---
+```
+
+Use the same utilities you would use with Tailwind:
+
+```astro
+---
+import { Icon } from "icon-bridge/astro";
+---
+
+<Icon name="logo" class="size-8 text-primary shrink-0" aria-hidden="true" />
+```
+
+React and Preact use **`className`**; Vue, Svelte, and Solid use **`class`**. UnoCSS extracts complete class strings from your source files, so use a safelist or write complete class names for dynamic values.
+
+## Global stylesheets
+
+Rules in **global** CSS files (for example `src/styles/global.css` imported from a layout) apply everywhere. Use them for design tokens, `[data-icon]` defaults, or dark mode:
+
+```css title="src/styles/global.css"
+[data-icon] {
+  color: var(--color-fg);
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-icon="logo"] {
+    color: var(--color-fg-dark);
+  }
+}
+```
+
+## Framework icons in Astro (React, Vue, Svelte, Preact, Solid)
+
+- **`name`:** `data-icon` is set — you can use **`[data-icon="…"]`** in CSS.
+- **`icon`:** `data-icon="icon-bridge:import"` is set — prefer **`class` / `className`** (React) or **`class`** (Vue, Svelte, Solid) for per-icon selectors.
+
+```tsx
+<Icon name="mdi:home" className="size-6 text-blue-600" />
+```
+
+```vue
+<Icon name="mdi:home" class="size-6 text-blue-600" />
+```
+
+Preact uses **`className`** like React. Solid often uses **`class`**.
+
+## Accessibility
+
+- Use **`title`** (and **`desc`** when needed) for meaningful icons, or expose the name on a parent control.
+- For **decorative** icons next to visible text, add **`aria-hidden="true"`** on the `Icon` so screen readers skip redundancy.
+
+```astro
+---
+import { Icon } from "icon-bridge/astro";
+---
+
+<button type="button">
+  <Icon name="mdi:menu" class="size-5" aria-hidden="true" />
+  Menu
+</button>
+```
+
+## Related
+
+- [Astro Icon component](/guides/components/) — inline rendering and shared sprites
+- [Framework entries](/guides/pure-frameworks/) — `IconProvider` and `createIcon` for standalone apps and libraries
+- [Framework icons in Astro](/guides/frameworks/) — setup and props for `icon-bridge/astro/react` and other Astro entries

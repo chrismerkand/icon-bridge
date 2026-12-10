@@ -1,0 +1,213 @@
+---
+title: Getting Started
+description: Set up Icon Bridge in a framework app or an Astro project.
+next:
+  link: /icon-bridge/guides/pure-frameworks/
+  label: Framework entries
+---
+
+import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
+
+Icon Bridge provides native framework entries for **React**, **Vue**, **Svelte**, **Preact**, **Solid**, and **Astro**. Every framework uses the same icon pipeline: local SVGs, Iconify sets, `?icon` imports, shared sprites, and build-time optimization.
+
+The framework entries are the primary API for component files. Astro also has an integration, an Astro-specific `Icon` component for `.astro` files, and island entries for the other frameworks.
+
+Static Astro pages ship no icon-specific client JavaScript. Astro dev/server output adds a small sprite-relocation helper, and hydrated framework components register sprite symbols when needed. See [Runtime behavior](/features/#runtime-behavior) for the exact cases.
+
+<Aside type="note" title="Choose your setup">
+  Building a React, Vue, Svelte, Preact, or Solid app outside Astro? Follow the
+  framework setup below and then see [Framework
+  entries](/guides/pure-frameworks/). Using Astro? Run `astro add` and see the
+  [Astro integration](/guides/astro-integration/) for the full setup.
+</Aside>
+
+## 1. Install the package
+
+<Tabs syncKey="package-manager">
+<TabItem label="npm">
+
+```sh
+npm install icon-bridge
+```
+
+</TabItem>
+<TabItem label="pnpm">
+
+```sh
+pnpm add icon-bridge
+```
+
+</TabItem>
+<TabItem label="Yarn">
+
+```sh
+yarn add icon-bridge
+```
+
+</TabItem>
+<TabItem label="Bun">
+
+```sh
+bun add icon-bridge
+```
+
+</TabItem>
+</Tabs>
+
+## 2. Connect your setup
+
+### Framework app
+
+Add the Vite plugin to your config. The plugin provides the runtime and `?icon` imports:
+
+```ts title="vite.config.ts"
+import { defineConfig } from "vite";
+import iconBridge from "icon-bridge/vite";
+
+export default defineConfig({
+  plugins: [
+    iconBridge({
+      sources: ["src/icons"],
+      include: ["lucide:search"],
+    }),
+  ],
+});
+```
+
+Then wrap your app with `IconProvider` using the `virtual:icon-bridge` runtime. The provider example for each framework is in [Framework entries](/guides/pure-frameworks/#provider-usage).
+
+### Astro app
+
+Astro uses an integration rather than requiring you to add the Vite plugin yourself. `npx astro add icon-bridge` installs the package and registers the integration in one step:
+
+```sh
+npx astro add icon-bridge
+```
+
+With Bun, use `bunx astro add icon-bridge`.
+
+If you already installed the package in step 1, register the integration manually in **`astro.config.mjs`**. See [Astro integration](/guides/astro-integration/) for the complete setup.
+
+## 3. Add icons
+
+Place local **`.svg`** files under **`src/icons/`** (the default). Subfolders work — `src/icons/logos/astro.svg` is referenced as `logos/astro`.
+
+To use an Iconify set, install its package and reference icons as `set:icon-name`:
+
+```sh
+npm install @iconify-json/mdi
+```
+
+See [Local & Iconify icons](/guides/customization/) for naming rules and `sources`.
+
+## 4. Render an icon
+
+### Framework entries
+
+Import `Icon` and `IconProvider` from the entry for your framework. This React example applies to React, Vue, Svelte, Preact, and Solid with their matching entry and provider syntax:
+
+```tsx
+import { Icon, IconProvider } from "icon-bridge/react";
+import { runtime } from "virtual:icon-bridge";
+
+export function App() {
+  return (
+    <IconProvider runtime={runtime}>
+      <Icon name="lucide:search" size={24} />
+    </IconProvider>
+  );
+}
+```
+
+See [Framework entries](/guides/pure-frameworks/) for Vue, Svelte, Preact, Solid, component libraries, and baked runtimes.
+
+### Astro
+
+In `.astro` files, use the Astro `Icon` component:
+
+```astro
+---
+import { Icon } from "icon-bridge/astro";
+---
+
+<Icon name="my-icon" />
+```
+
+Inside a React, Vue, Svelte, Preact, or Solid component in Astro, use the matching island entry instead:
+
+```tsx
+import { Icon } from "icon-bridge/astro/react";
+
+export function Nav() {
+  return <Icon name="mdi:account" size={24} />;
+}
+```
+
+See [Astro Icon component](/guides/components/) and [Framework icons in Astro](/guides/frameworks/).
+
+If something does not work as expected, [open an issue](https://github.com/chrismerkand/icon-bridge/issues) with a minimal reproduction.
+
+## Quick reference
+
+| Task | What to do |
+| ---- | ---------- |
+| Add a local icon | Drop a `.svg` file in `src/icons/` |
+| Use an Iconify icon | Install `@iconify-json/<set>` then use `name="set:icon"` |
+| Render in React, Vue, Svelte, Preact, or Solid | Import from `icon-bridge/<framework>` |
+| Render in an Astro `.astro` file | Import from `icon-bridge/astro` |
+| Render in an Astro island | Import from `icon-bridge/astro/<framework>` |
+| Change icon color | Add `class` / `className` or set CSS `color` — needs `currentColor` in the SVG |
+| Change icon size | Add `size` or `width` / `height` props |
+| Fix TypeScript error on `?icon` | Add `/// <reference types="icon-bridge/svg-icon" />` to `src/env.d.ts` |
+| Shrink the icon bundle | List every needed icon in `include` |
+
+## Next steps
+
+- **[Framework entries](/guides/pure-frameworks/)** — the primary API for React, Vue, Svelte, Preact, and Solid.
+- **[Astro integration](/guides/astro-integration/)** — install and configure Icon Bridge in Astro.
+- **[Astro Icon component](/guides/components/)** — props, sprites, and `inline` in `.astro` files.
+- **[Framework icons in Astro](/guides/frameworks/)** — use `icon-bridge/astro/react`, `/vue`, `/svelte`, `/preact`, and `/solid` inside islands.
+- **[Local & Iconify icons](/guides/customization/)** — Iconify sets, naming rules, and `sources`.
+- **[SVG imports (`?icon`)](/guides/icon-imports/)** — import a single file with `?icon` and pass `icon={…}`.
+- **[CSS & styling](/guides/styling/)** — `data-icon`, `currentColor`, Tailwind, UnoCSS, accessibility.
+- **[Configuration](/reference/configuration/)** — all options with types and defaults.
+- **[Troubleshooting](/guides/troubleshooting/)** — icon not found, wrong size, TypeScript errors, SSR issues.
+
+## Updating Icon Bridge
+
+Install the latest tag manually:
+
+<Tabs syncKey="package-manager">
+<TabItem label="npm">
+
+```sh
+npm install icon-bridge@latest
+```
+
+</TabItem>
+<TabItem label="pnpm">
+
+```sh
+pnpm add icon-bridge@latest
+```
+
+</TabItem>
+<TabItem label="Yarn">
+
+```sh
+yarn add icon-bridge@latest
+```
+
+</TabItem>
+<TabItem label="Bun">
+
+```sh
+bun add icon-bridge@latest
+```
+
+</TabItem>
+</Tabs>
+
+## Troubleshooting
+
+See the **[Troubleshooting guide](/guides/troubleshooting/)** for solutions to common errors: icon not found, wrong size or color, TypeScript `?icon` errors, and SSR bundle issues. For framework or Astro framework issues, start with the relevant framework documentation. For bugs and feature requests, use [GitHub issues](https://github.com/chrismerkand/icon-bridge/issues).

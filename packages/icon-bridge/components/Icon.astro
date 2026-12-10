@@ -1,0 +1,100 @@
+---
+import type { IconifyIcon } from "@iconify/types";
+import type { HTMLAttributes } from "astro/types";
+
+import { resolveIcon } from "./shared/render.js";
+import { astroRuntime } from "./shared/astro-runtime.js";
+import { cache } from "./cache.js";
+import type { CacheEntry } from "./cache.js";
+import type { IconName } from "../typings/icon-name";
+
+type BaseProps = Omit<HTMLAttributes<"svg">, "name"> & {
+  inline?: boolean;
+  title?: string;
+  desc?: string;
+  size?: number | string;
+  width?: number | string;
+  height?: number | string;
+};
+
+type Props =
+  | (BaseProps & { name: IconName; icon?: never })
+  | (BaseProps & { icon: IconifyIcon; name?: never });
+
+class AstroIconError extends Error {
+  public hint: string = "";
+
+  constructor(message: string) {
+    super(message);
+  }
+}
+
+const props = Astro.props as Props;
+const {
+  icon,
+  name: nameProp,
+  size,
+  width,
+  height,
+  title,
+  desc,
+  inline = false,
+  ...rest
+} = props;
+
+if (icon && nameProp != null && String(nameProp).length > 0) {
+  throw new AstroIconError('Use either "name" or "icon", not both.');
+}
+
+if (
+  !icon &&
+  (nameProp === undefined ||
+    (typeof nameProp === "string" && nameProp.length === 0))
+) {
+  const err = new AstroIconError('Provide "name" or "icon".');
+  if (import.meta.env.DEV) {
+    err.hint =
+      'Example: <Icon name="md:home" /> or import home from "./home.svg?icon" then <Icon icon={home} />.';
+  }
+  throw err;
+}
+
+const resolved = resolveIcon(
+  { name: nameProp as string | undefined, icon, size, width, height, title, desc },
+  "astro",
+  astroRuntime,
+);
+
+const cacheKey = resolved.symbolId;
+const req = Astro.request;
+const map = cache.get(req) ?? new Map();
+const entry = map.get(cacheKey) ?? ({ count: 0, body: "", viewBox: "" }) as CacheEntry;
+const isFirstUse = !inline && !resolved.external && entry.count === 0;
+entry.count++;
+map.set(cacheKey, entry);
+cache.set(req, map);
+
+if (isFirstUse) {
+  entry.body = resolved.symbolBody;
+  entry.viewBox = resolved.symbolViewBox;
+}
+
+const dataAttr = resolved.dataAttr
+  ? { [resolved.dataAttr.name]: resolved.dataAttr.value }
+  : {};
+---
+
+<svg {...resolved.attrs} {...rest} {...dataAttr}>
+  {title && <title>{title}</title>}
+  {desc && <desc>{desc}</desc>}
+  {
+    inline ? (
+      <Fragment set:html={resolved.symbolBody} />
+    ) : (
+      <Fragment>
+        {isFirstUse && <symbol id={resolved.symbolId} viewBox={resolved.symbolViewBox} data-icon-symbol set:html={resolved.symbolBody} />}
+        <use href={resolved.href} />
+      </Fragment>
+    )
+  }
+</svg>

@@ -1,0 +1,205 @@
+---
+title: Framework icons in Astro
+description: Use Icon inside React, Vue, Svelte, Preact, or Solid components in Astro islands.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+In an Astro project, React, Vue, Svelte, Preact, and Solid components run as islands. To render an icon **inside** one of those components, import from the matching `icon-bridge/astro/*` entry.
+
+The Astro `Icon` component from `icon-bridge/astro` is for `.astro` files. See [Astro Icon component](/guides/components/) for that API.
+
+## Prerequisites
+
+<Aside type="note">
+  The framework examples use `selection: "all"` so the icons are available
+  without repeating an `include` list. In production, use the default
+  `selection: "listed"` and list every icon in `include`.
+</Aside>
+
+1. The **Astro integration** is registered in **`astro.config.mjs`** (same as for the Astro `Icon`). This is not needed for the native framework entries.
+
+   ```js title="astro.config.mjs"
+   import { defineConfig } from "astro/config";
+   import iconBridge from "icon-bridge";
+
+   export default defineConfig({
+     integrations: [iconBridge({ selection: "all" })],
+   });
+   ```
+
+2. Install the **Astro integration** for each framework you use (`@astrojs/react`, `@astrojs/vue`, `@astrojs/svelte`, `@astrojs/preact`, `@astrojs/solid-js`) and the matching **peer** runtime packages.
+
+3. **Peer dependencies** for the Astro framework entries:
+
+   | Import from                | Peers                        |
+   | -------------------------- | ---------------------------- |
+   | `icon-bridge/astro/react`  | `react`, `react-dom`         |
+   | `icon-bridge/astro/vue`    | `vue`                        |
+   | `icon-bridge/astro/svelte` | `svelte`                     |
+   | `icon-bridge/astro/preact` | `preact`                     |
+   | `icon-bridge/astro/solid`  | `solid-js@2`, `@solidjs/web` |
+
+## How framework `Icon` differs from Astro `Icon`
+
+- Framework wrappers use the **same shared sprite system** as the Astro `Icon`. Symbol IDs are deterministic: `icon:<set>:<name>` for registry icons and `icon:import:<hash>` for `?icon` imports. The [`symbolId`](/reference/configuration/#symbolid) option can change the prefix, add a namespace, or use content-addressed IDs.
+- During SSR, each icon emits a fallback `<symbol>` inside the rendered `<svg>` so the page renders without JavaScript. On the client, the component registers the symbol in the shared `#icon-sprite` element and renders a `<use>` reference.
+- Pass **`inline`** to render a full inline `<svg>` instead of the sprite path.
+- Pass **`name`** (registry) or **`icon`** (`*.svg?icon` import), never both. Passing both throws an error.
+- With **`name`**, the root `<svg>` gets **`data-icon="<name>"`** for CSS. With **`icon`**, `data-icon="icon-bridge:import"` is set — style the icon with **`class`** / **`className`** or a wrapper element (see [CSS & styling](/guides/styling/)).
+
+## Props (all frameworks)
+
+| Prop               | Description                                                     |
+| ------------------ | --------------------------------------------------------------- |
+| `name`             | Local slug or Iconify id (`mdi:account`) when not using `icon`  |
+| `icon`             | Object from `import x from "*.svg?icon"`                        |
+| `size`             | Sets both width and height when provided                        |
+| `width` / `height` | Explicit dimensions (override `size` when both set)             |
+| `title`            | Accessible name (`<title>` inside the SVG)                      |
+| `desc`             | Long description (`<desc>`) when needed                         |
+| `inline`           | Render a full inline `<svg>` instead of using the shared sprite |
+
+Additional attributes (`class`, `className`, `aria-*`, `id`, etc.) are forwarded to the root `<svg>` where the framework allows.
+
+### Multiple JSX frameworks in one project
+
+If you use **more than one** of React, Preact, and Solid, narrow each integration with **`include`** so their JSX compilers do not fight over the same files:
+
+```js title="astro.config.mjs"
+import react from "@astrojs/react";
+import preact from "@astrojs/preact";
+import solid from "@astrojs/solid-js";
+
+export default defineConfig({
+  integrations: [
+    react({ include: ["**/react/**", "**/*.react.tsx"] }),
+    preact({ include: ["**/preact/**", "**/*.preact.tsx"] }),
+    solid({ include: ["**/solid/**", "**/*.solid.tsx"] }),
+    iconBridge({ selection: "all" }),
+  ],
+});
+```
+
+Vue and Svelte use distinct file extensions, so separate **`include`** guards are usually unnecessary.
+
+## React
+
+Install **`@astrojs/react`**, **`react`**, and **`react-dom`**. Import the named **`Icon`** export from **`icon-bridge/astro/react`**.
+
+```tsx title="src/components/Nav.tsx"
+import { Icon } from "icon-bridge/astro/react";
+
+export function Nav() {
+  return (
+    <nav aria-label="Account">
+      <Icon
+        name="mdi:account"
+        size={24}
+        title="Account"
+        className="text-slate-800"
+      />
+    </nav>
+  );
+}
+```
+
+Use the component from an `.astro` page with a [client directive](https://docs.astro.build/en/reference/directives-reference/#client-directives):
+
+```astro title="src/pages/index.astro"
+---
+import Base from "../layouts/Layout.astro";
+import { Nav } from "../components/Nav.tsx";
+---
+
+<Base>
+  <Nav client:load />
+</Base>
+```
+
+## Vue
+
+Install **`@astrojs/vue`** and **`vue`**.
+
+```vue title="src/components/NavBar.vue"
+<script setup lang="ts">
+import { Icon } from "icon-bridge/astro/vue";
+</script>
+
+<template>
+  <Icon name="mdi:account" :size="24" title="Account" class="text-slate-800" />
+</template>
+```
+
+```astro
+---
+import NavBar from "../components/NavBar.vue";
+---
+
+<NavBar client:load />
+```
+
+## Svelte
+
+Install **`@astrojs/svelte`** and **`svelte`**.
+
+```svelte title="src/components/Nav.svelte"
+<script lang="ts">
+  import { Icon } from "icon-bridge/astro/svelte";
+</script>
+
+<Icon name="mdi:account" size={24} title="Account" class="text-slate-800" />
+```
+
+## Preact
+
+Install **`@astrojs/preact`** and **`preact`**. Same API as React; import from **`icon-bridge/astro/preact`**.
+
+```tsx title="src/components/preact/IconButton.preact.tsx"
+import { Icon } from "icon-bridge/astro/preact";
+
+export function IconButton() {
+  return <Icon name="mdi:account" size={20} className="text-slate-800" />;
+}
+```
+
+## Solid
+
+Install **`@astrojs/solid-js`** (v8+), **`solid-js`** (v2), and **`@solidjs/web`**.
+
+```tsx title="src/components/solid/Nav.tsx"
+import { Icon } from "icon-bridge/astro/solid";
+
+export function Nav() {
+  return <Icon name="mdi:account" size={24} class="text-slate-800" />;
+}
+```
+
+## `*.svg?icon` inside a framework file
+
+You can import icon data in the same module and pass **`icon`**:
+
+```tsx title="src/components/Logo.tsx"
+import { Icon } from "icon-bridge/astro/react";
+import logo from "../assets/logo.svg?icon";
+
+export function Logo() {
+  return <Icon icon={logo} title="Logo" width={120} height={32} />;
+}
+```
+
+Ensure your TypeScript setup includes the **`icon-bridge/svg-icon`** types (see [SVG imports](/guides/icon-imports/)).
+
+## Passing Astro-rendered icons instead
+
+Sometimes you do not need a framework `Icon` at all: render **`icon-bridge/astro`** `Icon` in an `.astro` file and pass the result into a framework component using [slots or children](https://docs.astro.build/en/guides/framework-components/#passing-children-to-framework-components).
+
+<Aside type="tip">
+  Styling for `class` / `color` / `data-icon` is covered in [CSS &
+  styling](/guides/styling/).
+</Aside>
+
+<Aside type="note" title="Not using Astro?">
+  Standalone React, Vue, Svelte, Preact, and Solid apps use the [framework
+  entries](/guides/pure-frameworks/) instead.
+</Aside>

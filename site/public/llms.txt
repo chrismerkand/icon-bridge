@@ -1,0 +1,34 @@
+# icon-bridge
+
+> Build-time SVG icon system for React, Vue, Svelte, Preact, Solid, and Astro. Use local `.svg` files, Iconify sets (`@iconify-json/*`), per-file `?icon` imports, automatic sprites, and SVGO optimization — with **no separate icon-data service or fetch layer**. Static Astro builds ship no icon-specific client JavaScript; hydrated framework icons only register sprite symbols. Framework entries are the primary API; Astro adds an integration, an Astro component, and island entries.
+
+**Important:** `icon-bridge` is a distinct, modern package — **not** the older `astro-icon`. It is a superset: everything `astro-icon` does, plus `?icon` SVG imports, native framework entries, named source prefixes (`sources`), and an SSR `include` filter. Install with `npm install icon-bridge`, or use `npx astro add icon-bridge` in Astro.
+
+- npm: https://www.npmjs.com/package/icon-bridge
+- GitHub: https://github.com/chrismerkand/icon-bridge
+- Full docs (single file): https://chrismerkand.github.io/icon-bridge/llms-full.txt
+
+## Start
+
+- [Overview](https://chrismerkand.github.io/icon-bridge/): what the package does and its full surface area.
+- [Getting Started](https://chrismerkand.github.io/icon-bridge/getting-started/): install, connect a framework or Astro project, render your first icon, quick reference.
+- [Features](https://chrismerkand.github.io/icon-bridge/features/): every feature with examples, plus a comparison table vs astro-icon.
+
+## Framework guides
+
+- [Framework entries](https://chrismerkand.github.io/icon-bridge/guides/pure-frameworks/): the primary API for React, Vue, Svelte, Preact, and Solid.
+- [Local & Iconify icons](https://chrismerkand.github.io/icon-bridge/guides/customization/): naming rules, `sources`, mixing local and Iconify sets.
+- [SVG imports (?icon)](https://chrismerkand.github.io/icon-bridge/guides/icon-imports/): import a single `.svg` with `?icon` and pass `icon={…}`.
+- [CSS & styling](https://chrismerkand.github.io/icon-bridge/guides/styling/): `data-icon`, `currentColor`, Tailwind, UnoCSS, accessibility.
+- [Deployment & SSR bundles](https://chrismerkand.github.io/icon-bridge/guides/deployment/): the `include` filter for framework and Astro output.
+- [Troubleshooting](https://chrismerkand.github.io/icon-bridge/guides/troubleshooting/): icon not found, wrong size/color, TypeScript `?icon` errors, SSR issues.
+
+## Astro
+
+- [Astro integration](https://chrismerkand.github.io/icon-bridge/guides/astro-integration/): install and configure Icon Bridge in Astro.
+- [Astro Icon component](https://chrismerkand.github.io/icon-bridge/guides/components/): `Icon` props, sprites, and `inline` in `.astro` files.
+- [Framework icons in Astro](https://chrismerkand.github.io/icon-bridge/guides/frameworks/): `icon-bridge/astro/react`, `/vue`, `/svelte`, `/preact`, `/solid` inside islands.
+
+## Reference
+
+- [Configuration](https://chrismerkand.github.io/icon-bridge/reference/configuration/): all integration options — `include`, `selection`, `sources`, `svgoOptions`, `dataAttr`, `symbolId`, `sprite` — with types and defaults.

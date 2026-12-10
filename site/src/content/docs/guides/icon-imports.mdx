@@ -1,0 +1,78 @@
+---
+title: SVG imports (?icon)
+description: Import individual SVG files as icon data for the Icon component.
+---
+
+You can import a single `.svg` file as Iconify-compatible data using the **`?icon`** query. That is useful when a file should **not** live in a shared icon directory, or you want to treat one asset as icon data explicitly.
+
+## Usage
+
+Use **either** `name` (registry) **or** `icon` (imported data) — not both.
+
+Framework entries:
+
+```tsx
+import { Icon } from "icon-bridge/react";
+import logo from "../assets/logo.svg?icon";
+
+<Icon icon={logo} title="Site logo" />;
+```
+
+Astro:
+
+```astro
+---
+import { Icon } from "icon-bridge/astro";
+import logo from "../assets/logo.svg?icon";
+---
+
+<Icon icon={logo} title="Site logo" />
+```
+
+### Path aliases
+
+`?icon` imports resolve through Vite, so any path alias you configure works — including tsconfig `paths` and Vite `resolve.alias`:
+
+```astro
+---
+import logo from "@/assets/logo.svg?icon"; // tsconfig "paths" or Vite resolve.alias
+---
+
+<Icon icon={logo} title="Site logo" />
+```
+
+The same import works in framework entries; pass `icon={logo}` to the framework `Icon`.
+
+## TypeScript
+
+The package ships type definitions for `*.svg?icon` imports. Add them using **one** of these two approaches:
+
+**Option A — `src/env.d.ts` (recommended for Astro projects):**
+
+```ts title="src/env.d.ts"
+/// <reference types="astro/client" />
+/// <reference types="icon-bridge/svg-icon" />
+```
+
+**Option B — `tsconfig.json` `types` array:**
+
+```json title="tsconfig.json"
+{
+  "compilerOptions": {
+    "types": ["icon-bridge/svg-icon"]
+  }
+}
+```
+
+After adding the reference, restart your TypeScript server. Without this, imports like `import logo from "../assets/logo.svg?icon"` will show a "Cannot find module" error even though they work at build time.
+
+If you still see the error after adding the reference, see [Troubleshooting](/guides/troubleshooting/#typescript-error-on-svgicon-import).
+
+## When to use `?icon` vs `name`
+
+| Approach              | Best for                                                                                   |
+| --------------------- | ------------------------------------------------------------------------------------------ |
+| **`name="slug"`**     | Icons under your configured `sources` (shared registry)                                    |
+| **`icon={imported}`** | One-off files, assets in arbitrary folders, or comparing pipeline output to registry icons |
+
+For more on the component APIs, see [Framework entries](/guides/pure-frameworks/) or the [Astro Icon component](/guides/components/).

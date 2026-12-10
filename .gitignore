@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.astro/
+!packages/icon-bridge/tests/fixtures/.astro/
+.icon-bridge/
+*.tsbuildinfo
+
+# Test output
+coverage/
+*.lcov
+
+# Logs
+logs/
+*.log
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Package output
+*.tgz
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Optional local caches
+.cache/

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 📘 Documentation
+    url: https://chrismerkand.github.io/icon-bridge
+    about: Read the official documentation
+  - name: 💬 Discussions
+    url: https://github.com/chrismerkand/icon-bridge/discussions
+    about: Ask questions and share ideas with the community

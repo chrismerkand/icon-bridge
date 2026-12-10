@@ -1,0 +1,1070 @@
+---
+import { Icon } from 'icon-bridge/astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const sources = [
+	{ label: 'Local SVG', icon: 'lucide:file' },
+	{ label: 'Iconify', icon: 'lucide:puzzle' },
+	{ label: '?icon import', icon: 'lucide:file-down' },
+];
+
+const frameworks = ['React', 'Vue', 'Svelte', 'Preact', 'Solid', 'Astro'];
+
+const features = [
+	{
+		category: 'Sources',
+		title: 'Local SVG files',
+		desc: 'Drop .svg files in src/icons/ and reference them by name. Subfolders work — logos/astro for src/icons/logos/astro.svg.',
+		icon: 'lucide:file',
+		href: '/features/#local-svg-files',
+	},
+	{
+		category: 'Sources',
+		title: 'Iconify icon sets',
+		desc: 'Install @iconify-json/* packages and use set:icon-name in name — 300,000+ icons across 214+ icon sets.',
+		icon: 'lucide:puzzle',
+		href: '/features/#iconify-icon-sets',
+	},
+	{
+		category: 'Sources',
+		title: 'SVG imports (?icon)',
+		desc: 'Use import logo from "../assets/logo.svg?icon" and pass icon={logo} for files that shouldn\'t live in a shared icon dir.',
+		icon: 'lucide:file-down',
+		href: '/guides/icon-imports/',
+	},
+	{
+		category: 'Build',
+		title: 'Sprites and dedupe',
+		desc: 'Every non-inline icon uses <symbol> / <use>; repeated icons share one symbol — smaller HTML on icon-heavy pages.',
+		icon: 'lucide:copy',
+		href: '/features/#sprites',
+	},
+	{
+		category: 'Build',
+		title: 'SVGO optimization',
+		desc: 'Local SVGs pass through SVGO at build time; tune behavior with svgoOptions in config.',
+		icon: 'lucide:badge-check',
+		href: '/reference/configuration/#svgooptions',
+	},
+	{
+		category: 'Build',
+		title: 'Explicit selection',
+		desc: 'include limits which icons are loaded in every mode — and which ones ship in server bundles.',
+		icon: 'lucide:server',
+		href: '/guides/deployment/',
+	},
+	{
+		category: 'Output',
+		title: 'Framework entries',
+		desc: 'Native icon-bridge/react, /vue, /svelte, /preact, and /solid entries, plus Astro components and island entries.',
+		icon: 'lucide:blocks',
+		href: '/guides/pure-frameworks/',
+	},
+	{
+		category: 'Output',
+		title: 'No separate icon runtime',
+		desc: 'Icons are resolved and compiled ahead of rendering. Static Astro builds ship no icon-specific JavaScript.',
+		icon: 'lucide:zap',
+		href: '/features/#runtime-behavior',
+	},
+];
+---
+
+<div class="landing">
+	<section class="hero">
+		<div class="bp-grid" aria-hidden="true"></div>
+		<div class="glow glow-a" aria-hidden="true"></div>
+		<div class="glow glow-b" aria-hidden="true"></div>
+		<div class="glow glow-c" aria-hidden="true"></div>
+
+		<div class="hero-inner">
+			<div class="hero-copy">
+				<span class="eyebrow">
+					<span class="eyebrow-dot"></span>
+					Build-time icon bridge
+				</span>
+				<h1>Bridge every icon<br /><span class="grad-text">into every framework.</span></h1>
+				<p class="lead">
+					Local SVGs, 300,000+ Iconify icons, sprites, and framework entries — resolved,
+					selected, and optimized at build time. One component. No separate icon runtime.
+				</p>
+				<div class="actions">
+					<a class="cta" href={`${base}/getting-started/`}>
+						Get started
+						<Icon name="lucide:arrow-right" inline width="15" height="15" />
+					</a>
+					<button class="copy-btn" type="button" data-copy="npx astro add icon-bridge" aria-label="Copy install command">
+						<span class="prompt">$</span>
+						<span class="cmd-label">npx astro add icon-bridge</span>
+						<span class="copy-swap">
+							<Icon name="lucide:copy" inline width="14" height="14" />
+							<Icon name="lucide:check" inline width="14" height="14" />
+						</span>
+						<span class="copied-toast" aria-hidden="true">Copied!</span>
+					</button>
+				</div>
+				<div class="stats">
+					<div class="stat"><span class="stat-n">300k+</span><span class="stat-l">Iconify icons</span></div>
+					<div class="stat"><span class="stat-n">5</span><span class="stat-l">framework entries</span></div>
+					<div class="stat"><span class="stat-n">0</span><span class="stat-l">icon-data requests</span></div>
+					<div class="stat"><span class="stat-n">100%</span><span class="stat-l">build-time SVGO</span></div>
+				</div>
+			</div>
+
+			<div class="hero-visual" aria-hidden="true">
+				<div class="visual-top">
+					<span>source</span>
+					<span>compile</span>
+					<span>output</span>
+				</div>
+
+				<div class="bridge-map">
+					<div class="bridge-col">
+						<span class="map-label">Sources</span>
+						{
+							sources.map((source) => (
+								<span class="source-chip">
+									<Icon name={source.icon} inline width="14" height="14" />
+									{source.label}
+								</span>
+							))
+						}
+					</div>
+
+					<div class="bridge-core">
+						<span class="wire wire-in"></span>
+						<span class="bridge-node">
+							<svg width="100%" height="100%" viewBox="0 0 24 24" fill="none">
+								<path d="M5.25 17.25V11.625c0-3.75 3-6.75 6.75-6.75s6.75 3 6.75 6.75v5.625" stroke="#3b82f6" stroke-width="2.25" stroke-linecap="round" />
+								<path d="M8.625 17.25V12c0-1.875 1.5-3.375 3.375-3.375s3.375 1.5 3.375 3.375v5.25" stroke="#22d3ee" stroke-width="1.875" stroke-linecap="round" />
+								<circle cx="12" cy="17.25" r="1.5" fill="#f97316" />
+							</svg>
+						</span>
+						<span class="bridge-caption">build once</span>
+						<span class="wire wire-out"></span>
+					</div>
+
+					<div class="bridge-col">
+						<span class="map-label">Outputs</span>
+						{
+							frameworks.map((framework) => (
+								<span class="framework-chip">
+									<span class="framework-dot"></span>
+									{framework}
+								</span>
+							))
+						}
+					</div>
+				</div>
+
+				<div class="visual-foot">
+					<span>One component</span>
+					<span>Five framework entries</span>
+					<span>No separate icon runtime</span>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="block features">
+		<div class="block-head">
+			<span class="kicker">01 — The bridge</span>
+			<h2>One bridge for every icon source</h2>
+			<p>
+				Icons are resolved, deduplicated, and optimized when you build — not loaded from a
+				client-side icon pack. <a href={`${base}/features/`}>Features</a> has examples,
+				comparisons, and deep dives.
+			</p>
+		</div>
+		<div class="feature-grid">
+			{
+				features.map((feature) => (
+					<a class="card" href={`${base}${feature.href}`}>
+						<span class="card-tag">{feature.category}</span>
+						<span class="card-icon">
+							<Icon name={feature.icon} inline width="20" height="20" />
+						</span>
+						<h3 class="card-title">{feature.title}</h3>
+						<p class="card-desc">{feature.desc}</p>
+					</a>
+				))
+			}
+		</div>
+	</section>
+
+	<section class="block teaser">
+		<div class="teaser-copy">
+			<span class="kicker">02 — Build once</span>
+			<h2>From source to sprite</h2>
+			<p>
+				Reference a local file, an Iconify icon, or an imported SVG with the same
+				<code>Icon</code> component. Repeated icons become shared sprites automatically.
+			</p>
+			<div class="teaser-links">
+				<a href={`${base}/getting-started/`}>Getting started →</a>
+				<a href={`${base}/reference/configuration/`}>Configuration →</a>
+			</div>
+		</div>
+		<figure class="code-card">
+			<figcaption>
+				<span class="tl tl-a"></span>
+				<span class="tl tl-b"></span>
+				<span class="tl tl-c"></span>
+				<span class="filename">src/pages/index.astro</span>
+			</figcaption><pre><code><span class="cm">---</span>
+<span class="kw">import</span> {'{'} Icon {'}'} <span class="kw">from</span> <span class="str">"icon-bridge/astro"</span>;
+<span class="kw">import</span> logo <span class="kw">from</span> <span class="str">"../assets/logo.svg?icon"</span>;
+<span class="cm">---</span>
+
+<span class="cm">{'<!-- src/icons/rocket.svg -->'}</span>
+<span class="tag">{'<Icon'}</span> <span class="const">name</span>=<span class="str">"rocket"</span> <span class="tag">{'/>'}</span>
+
+<span class="cm">{'<!-- any Iconify set -->'}</span>
+<span class="tag">{'<Icon'}</span> <span class="const">name</span>=<span class="str">"mdi:account"</span> <span class="const">size</span>={'{'}<span class="const">24</span>{'}'} <span class="tag">{'/>'}</span>
+
+<span class="cm">{'<!-- one-off import -->'}</span>
+<span class="tag">{'<Icon'}</span> <span class="const">icon</span>={'{'}logo{'}'} <span class="const">title</span>=<span class="str">"Logo"</span> <span class="tag">{'/>'}</span></code></pre></figure>
+	</section>
+</div>
+
+<style>
+	.landing {
+		--ac1: #3b82f6;
+		--ac2: #22d3ee;
+		--ac3: #f97316;
+		--disp: 'Plus Jakarta Sans Variable', var(--sl-font);
+		--mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+		--bg2: #081a2f;
+		--surface: #0b1b2e;
+		--surface2: #0e2138;
+		--line: rgba(126, 164, 204, 0.22);
+		--line2: rgba(126, 164, 204, 0.09);
+		--text: #9db0c7;
+		--text2: #c4d3e4;
+		--head: #f7fbff;
+		--dot: rgba(126, 164, 204, 0.2);
+		--chip: rgba(126, 164, 204, 0.09);
+		--glow-op: 0.55;
+		--code-bg: #07111f;
+		--code-bar: #0b1a2c;
+		--kw: #fb923c;
+		--str: #7dd3fc;
+		--fn: #c084fc;
+		--const: #60a5fa;
+		--cm: #7d92ab;
+		--tag: #22d3ee;
+
+		color: var(--text);
+		font-size: 1rem;
+	}
+
+	:global(:root[data-theme='light']) .landing {
+		--bg2: #fffdf8;
+		--surface: #fffdf8;
+		--surface2: #ffffff;
+		--line: rgba(24, 52, 82, 0.16);
+		--line2: rgba(24, 52, 82, 0.07);
+		--text: #4e6278;
+		--text2: #32465c;
+		--head: #0a1b2d;
+		--dot: rgba(24, 52, 82, 0.14);
+		--chip: rgba(30, 64, 120, 0.06);
+		--glow-op: 0.28;
+		--code-bg: #fbf7ef;
+		--code-bar: #efe8db;
+		--kw: #c2410c;
+		--str: #0c4a6e;
+		--fn: #7c3aed;
+		--const: #1d4ed8;
+		--cm: #566a80;
+		--tag: #0e7490;
+	}
+
+	.landing {
+		width: 100%;
+	}
+	.landing :global(a) {
+		color: var(--link);
+		text-decoration: none;
+	}
+	.landing :global(p a) {
+		text-decoration: underline;
+		text-decoration-thickness: 0.08em;
+		text-underline-offset: 0.15em;
+	}
+	.landing :global(a:hover) {
+		color: var(--head);
+	}
+
+	/* ---- Hero ---- */
+	.hero {
+		position: relative;
+		overflow: hidden;
+		border-bottom: 1px solid var(--line2);
+		background: linear-gradient(180deg, color-mix(in srgb, var(--ac1) 4%, transparent), transparent 42%);
+	}
+	.bp-grid {
+		position: absolute;
+		inset: 0;
+		background-image:
+			linear-gradient(to right, var(--dot) 1px, transparent 1px),
+			linear-gradient(to bottom, var(--dot) 1px, transparent 1px),
+			linear-gradient(to right, color-mix(in srgb, var(--dot) 35%, transparent) 1px, transparent 1px),
+			linear-gradient(to bottom, color-mix(in srgb, var(--dot) 35%, transparent) 1px, transparent 1px);
+		background-size:
+			48px 48px,
+			48px 48px,
+			12px 12px,
+			12px 12px;
+		-webkit-mask-image: linear-gradient(to bottom, black 0%, black 58%, transparent 96%);
+		mask-image: linear-gradient(to bottom, black 0%, black 58%, transparent 96%);
+		opacity: 0.8;
+		pointer-events: none;
+	}
+	.glow {
+		position: absolute;
+		pointer-events: none;
+		opacity: var(--glow-op);
+	}
+	.glow-a {
+		top: -18rem;
+		left: 36%;
+		width: 48rem;
+		height: 30rem;
+		background: radial-gradient(ellipse at center, color-mix(in srgb, var(--ac1) 38%, transparent), transparent 66%);
+	}
+	.glow-b {
+		top: -10rem;
+		right: 4%;
+		width: 34rem;
+		height: 24rem;
+		background: radial-gradient(ellipse at center, color-mix(in srgb, var(--ac2) 26%, transparent), transparent 66%);
+	}
+	.glow-c {
+		bottom: -12rem;
+		left: 4%;
+		width: 28rem;
+		height: 20rem;
+		background: radial-gradient(ellipse at center, color-mix(in srgb, var(--ac3) 16%, transparent), transparent 66%);
+	}
+
+	.hero-inner {
+		position: relative;
+		z-index: 1;
+		display: grid;
+		grid-template-columns: minmax(0, 1.05fr) minmax(24rem, 0.95fr);
+		align-items: center;
+		gap: clamp(2rem, 5vw, 4.5rem);
+		max-width: 78rem;
+		margin: 0 auto;
+		padding: clamp(3.5rem, 8vh, 6.5rem) 1.5rem clamp(3rem, 7vh, 5rem);
+	}
+
+	.hero-copy {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 1.35rem;
+		text-align: left;
+	}
+	.eyebrow {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-family: var(--mono);
+		font-size: 0.72rem;
+		font-weight: 500;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--text-accent);
+		border: 1px solid color-mix(in srgb, var(--ac1) 36%, var(--line));
+		background: color-mix(in srgb, var(--ac1) 8%, transparent);
+		border-radius: 0.35rem;
+		padding: 0.4rem 0.7rem;
+		animation: fade 0.5s ease both;
+	}
+	.eyebrow-dot {
+		width: 0.4rem;
+		height: 0.4rem;
+		border-radius: 9999px;
+		background: var(--ac3);
+		box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac3) 16%, transparent);
+	}
+	.hero-copy h1 {
+		font-family: var(--disp);
+		font-size: clamp(2.7rem, 5vw, 4.15rem);
+		font-weight: 800;
+		color: var(--head);
+		line-height: 1.02;
+		letter-spacing: -0.045em;
+		max-width: 14em;
+		margin: 0;
+		animation: fade 0.5s ease 0.06s both;
+	}
+	.grad-text {
+		background: var(--grad-h);
+		-webkit-background-clip: text;
+		background-clip: text;
+		-webkit-text-fill-color: transparent;
+		color: var(--head);
+	}
+	.lead {
+		font-size: 1.13rem;
+		line-height: 1.68;
+		max-width: 38rem;
+		color: var(--text);
+		margin: 0;
+		animation: fade 0.5s ease 0.12s both;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.8rem;
+		align-items: center;
+		animation: fade 0.5s ease 0.18s both;
+	}
+	.cta {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		background: var(--grad-action);
+		color: #fff !important;
+		font-family: var(--disp);
+		font-weight: 700;
+		font-size: 0.9rem;
+		padding: 0.72rem 1.25rem;
+		border-radius: 0.45rem;
+		box-shadow: 0 6px 24px color-mix(in srgb, var(--ac1) 36%, transparent);
+		transition: transform 0.15s, box-shadow 0.15s;
+	}
+	.cta:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 10px 32px color-mix(in srgb, var(--ac1) 48%, transparent);
+	}
+	.copy-btn {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		font-family: var(--mono);
+		font-size: 0.82rem;
+		color: var(--text2);
+		background: var(--surface);
+		border: 1px solid var(--line);
+		border-radius: 0.45rem;
+		padding: 0.72rem 1rem;
+		cursor: pointer;
+		transition: border-color 0.15s, background 0.15s;
+	}
+	.copy-btn:hover {
+		border-color: color-mix(in srgb, var(--ac2) 55%, var(--line));
+		background: var(--surface2);
+	}
+	.copy-btn .prompt {
+		color: var(--text-warm);
+		user-select: none;
+	}
+	.copy-btn :global([data-icon='lucide:copy']) {
+		color: var(--text-muted);
+	}
+	.stats {
+		display: grid;
+		grid-template-columns: repeat(4, auto);
+		gap: 0.9rem 2.2rem;
+		margin-top: 0.6rem;
+		animation: fade 0.5s ease 0.24s both;
+	}
+	.stats .stat {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.1rem;
+		margin-top: 0;
+		text-align: center;
+	}
+	.stat-n {
+		font-family: var(--disp);
+		font-size: 1.42rem;
+		font-weight: 800;
+		letter-spacing: -0.03em;
+		background: var(--grad-stat);
+		-webkit-background-clip: text;
+		background-clip: text;
+		-webkit-text-fill-color: transparent;
+		color: var(--head);
+	}
+	.stat-l {
+		font-size: 0.76rem;
+		color: var(--text-muted);
+		white-space: nowrap;
+	}
+
+	/* ---- Hero visual ---- */
+	.hero-visual {
+		position: relative;
+		border: 1px solid var(--line);
+		border-radius: 0.9rem;
+		background: linear-gradient(155deg, var(--surface2), var(--surface));
+		box-shadow: 0 30px 80px rgba(0, 0, 0, 0.28);
+		overflow: hidden;
+		padding: 1rem 1rem 0.9rem;
+	}
+	.hero-visual::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background-image:
+			linear-gradient(to right, var(--line2) 1px, transparent 1px),
+			linear-gradient(to bottom, var(--line2) 1px, transparent 1px);
+		background-size: 24px 24px;
+		opacity: 0.55;
+		pointer-events: none;
+	}
+	.visual-top,
+	.visual-foot {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		font-family: var(--mono);
+		font-size: 0.62rem;
+		letter-spacing: 0.13em;
+		text-transform: uppercase;
+		color: var(--text-muted);
+	}
+	.visual-top {
+		padding-bottom: 0.85rem;
+		border-bottom: 1px dashed var(--line);
+	}
+	.visual-foot {
+		margin-top: 1rem;
+		padding-top: 0.8rem;
+		border-top: 1px dashed var(--line);
+		justify-content: center;
+		flex-wrap: wrap;
+		letter-spacing: 0.09em;
+	}
+	.visual-foot span + span::before {
+		content: '·';
+		margin: 0 0.55rem;
+		color: var(--ac3);
+	}
+	.bridge-map {
+		position: relative;
+		z-index: 1;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+		gap: 0.75rem;
+		align-items: center;
+		padding: 1.25rem 0.25rem 1rem;
+	}
+	.bridge-col {
+		display: flex;
+		flex-direction: column;
+		gap: 0.45rem;
+		min-width: 0;
+	}
+	.map-label {
+		font-family: var(--mono);
+		font-size: 0.6rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--text-muted);
+		margin-bottom: 0.15rem;
+	}
+	.source-chip,
+	.framework-chip {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		padding: 0.5rem 0.55rem;
+		border: 1px solid var(--line);
+		border-radius: 0.4rem;
+		background: color-mix(in srgb, var(--surface2) 84%, transparent);
+		font-size: 0.75rem;
+		color: var(--text2);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.source-chip :global([data-icon]) {
+		color: var(--text-accent);
+		flex-shrink: 0;
+	}
+	.framework-dot {
+		width: 0.4rem;
+		height: 0.4rem;
+		border-radius: 9999px;
+		background: linear-gradient(135deg, var(--ac1), var(--ac2));
+		box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac1) 12%, transparent);
+		flex-shrink: 0;
+	}
+	.bridge-core {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.45rem;
+		padding: 0 0.35rem;
+	}
+	.bridge-node {
+		display: grid;
+		place-items: center;
+		width: 3.3rem;
+		height: 3.3rem;
+		border-radius: 0.72rem;
+		background: #07111f;
+		border: 1px solid color-mix(in srgb, #1e3a5f 78%, transparent);
+		box-shadow:
+			0 0 0 5px color-mix(in srgb, var(--ac1) 10%, transparent),
+			0 10px 30px color-mix(in srgb, var(--ac1) 26%, transparent);
+		animation: bridgePulse 4s ease-in-out infinite;
+	}
+	.bridge-caption {
+		font-family: var(--mono);
+		font-size: 0.55rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--text-warm);
+		white-space: nowrap;
+	}
+	.wire {
+		position: absolute;
+		top: 1.65rem;
+		width: 0.75rem;
+		border-top: 1px dashed color-mix(in srgb, var(--ac2) 45%, var(--line));
+	}
+	.wire-in {
+		right: 100%;
+	}
+	.wire-out {
+		left: 100%;
+	}
+
+	/* ---- Section blocks ---- */
+	.block {
+		max-width: 74rem;
+		margin: 0 auto;
+	}
+	.features {
+		padding: 4.25rem 1.5rem 3rem;
+	}
+	.block-head {
+		display: flex;
+		flex-direction: column;
+		gap: 0.55rem;
+		margin-bottom: 2rem;
+	}
+	.kicker {
+		font-family: var(--mono);
+		font-size: 0.7rem;
+		font-weight: 500;
+		letter-spacing: 0.15em;
+		text-transform: uppercase;
+		color: var(--text-warm);
+	}
+	.landing h2 {
+		font-family: var(--disp);
+		font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+		font-weight: 800;
+		color: var(--head);
+		letter-spacing: -0.035em;
+		line-height: 1.12;
+		margin: 0;
+	}
+	.block-head p,
+	.teaser-copy p {
+		max-width: 42rem;
+		color: var(--text);
+		line-height: 1.7;
+		margin: 0;
+	}
+	.feature-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+		gap: 0.85rem;
+	}
+	.card {
+		position: relative;
+		border: 1px solid var(--line);
+		border-radius: 0.75rem;
+		background: linear-gradient(180deg, var(--surface2), var(--surface));
+		padding: 1.15rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.55rem;
+		overflow: hidden;
+		transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+	}
+	.card::before {
+		content: '';
+		position: absolute;
+		inset: 0 0 auto;
+		height: 2px;
+		background: linear-gradient(90deg, var(--ac1), var(--ac2) 58%, var(--ac3));
+		opacity: 0.55;
+	}
+	.card:hover {
+		transform: translateY(-3px);
+		border-color: color-mix(in srgb, var(--ac2) 45%, var(--line));
+		box-shadow:
+			0 14px 34px rgba(0, 0, 0, 0.18),
+			0 0 0 1px color-mix(in srgb, var(--ac1) 14%, transparent);
+	}
+	.card-tag {
+		font-family: var(--mono);
+		font-size: 0.58rem;
+		font-weight: 600;
+		letter-spacing: 0.13em;
+		text-transform: uppercase;
+		color: var(--text-muted);
+	}
+	.card-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.35rem;
+		height: 2.35rem;
+		border-radius: 0.55rem;
+		border: 1px solid color-mix(in srgb, var(--ac1) 20%, var(--line));
+		background: color-mix(in srgb, var(--ac1) 9%, transparent);
+		color: var(--text-accent);
+	}
+	.card-title {
+		font-family: var(--disp);
+		font-size: 1rem;
+		font-weight: 700;
+		color: var(--head);
+		line-height: 1.3;
+		margin: 0;
+	}
+	.card-desc {
+		font-size: 0.84rem;
+		line-height: 1.62;
+		color: var(--text);
+		margin: 0;
+	}
+
+	/* ---- Code teaser ---- */
+	.teaser {
+		padding: 2rem 1.5rem 5rem;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+		gap: 2.5rem;
+		align-items: center;
+	}
+	.teaser-copy {
+		display: flex;
+		flex-direction: column;
+		gap: 0.6rem;
+	}
+	.teaser-copy :global(code) {
+		background: var(--chip);
+		border: 1px solid var(--line2);
+		padding: 0.12rem 0.35rem;
+		border-radius: 0.3rem;
+		font-size: 0.82em;
+		font-family: var(--mono);
+	}
+	.teaser-links {
+		display: flex;
+		gap: 1rem;
+		margin-top: 0.45rem;
+	}
+	.teaser-links a {
+		font-weight: 700;
+		font-size: 0.9rem;
+	}
+	.code-card {
+		position: relative;
+		margin: 0;
+		border: 1px solid var(--line);
+		border-radius: 0.85rem;
+		background: var(--code-bg);
+		overflow: hidden;
+		box-shadow: 0 24px 64px rgba(0, 0, 0, 0.26);
+	}
+	.code-card figcaption {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		background: var(--code-bar);
+		border-bottom: 1px solid var(--line2);
+		padding: 0.62rem 1rem;
+	}
+	.tl {
+		width: 0.6rem;
+		height: 0.6rem;
+		border-radius: 9999px;
+	}
+	.tl-a { background: #ff5f57; }
+	.tl-b { background: #febc2e; }
+	.tl-c { background: #28c840; }
+	.filename {
+		margin-left: 0.5rem;
+		font-family: var(--mono);
+		font-size: 0.7rem;
+		color: var(--text-muted);
+	}
+	.code-card pre {
+		margin: 0;
+		padding: 1.1rem 1.2rem;
+		overflow-x: auto;
+		font-family: var(--mono);
+		font-size: 0.79rem;
+		line-height: 1.8;
+		color: var(--text2);
+	}
+	.code-card .kw { color: var(--kw); }
+	.code-card .str { color: var(--str); }
+	.code-card .fn { color: var(--fn); }
+	.code-card .const { color: var(--const); }
+	.code-card .cm { color: var(--cm); }
+	.code-card .tag { color: var(--tag); }
+
+	.copy-btn:focus-visible,
+	.cta:focus-visible {
+		outline: 2px solid var(--focus);
+		outline-offset: 3px;
+	}
+	.copy-btn[data-copied='true'] {
+		border-color: color-mix(in srgb, var(--ac2) 60%, var(--line));
+	}
+	.copy-swap {
+		display: grid;
+		flex-shrink: 0;
+		place-items: center;
+	}
+	.copy-swap :global([data-icon]) {
+		grid-area: 1 / 1;
+		margin: 0;
+		transition: opacity 0.15s ease;
+	}
+	.copy-swap :global([data-icon='lucide:check']) {
+		opacity: 0;
+		color: var(--text-accent);
+	}
+	.copy-btn[data-copied='true'] .copy-swap :global([data-icon='lucide:copy']) {
+		opacity: 0;
+	}
+	.copy-btn[data-copied='true'] .copy-swap :global([data-icon='lucide:check']) {
+		opacity: 1;
+	}
+	.copied-toast {
+		position: absolute;
+		z-index: 5;
+		left: 50%;
+		top: calc(100% + 0.5rem);
+		transform: translate(-50%, -0.35rem);
+		padding: 0.28rem 0.55rem;
+		border-radius: 0.35rem;
+		font-family: var(--mono);
+		font-size: 0.68rem;
+		font-weight: 600;
+		line-height: 1;
+		white-space: nowrap;
+		color: #fff;
+		background: var(--grad-action);
+		box-shadow: 0 6px 18px color-mix(in srgb, var(--ac1) 35%, transparent);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.18s ease, transform 0.18s ease;
+	}
+	.copied-toast::after {
+		content: '';
+		position: absolute;
+		bottom: 100%;
+		left: 50%;
+		transform: translateX(-50%);
+		border: 5px solid transparent;
+		border-bottom-color: var(--action-end);
+	}
+	.copy-btn[data-copied='true'] .copied-toast {
+		opacity: 1;
+		transform: translate(-50%, 0);
+	}
+
+	/* ---- Responsive ---- */
+	@media (max-width: 68rem) {
+		.hero-inner {
+			grid-template-columns: 1fr;
+			max-width: 48rem;
+			gap: 2.5rem;
+		}
+		.hero-copy {
+			align-items: center;
+			text-align: center;
+		}
+		.lead {
+			max-width: 36rem;
+		}
+		.stats {
+			justify-content: center;
+		}
+		.stat {
+			align-items: center;
+			text-align: center;
+		}
+		.hero-visual {
+			width: 100%;
+			max-width: 34rem;
+			margin: 0 auto;
+		}
+	}
+	@media (max-width: 48rem) {
+		.hero-inner {
+			padding-top: clamp(2.5rem, 8vh, 4rem);
+		}
+		.stats {
+			grid-template-columns: repeat(2, auto);
+			gap: 0.9rem 2rem;
+		}
+	}
+	@media (max-width: 34rem) {
+		.actions {
+			flex-direction: column;
+			align-items: stretch;
+			width: 100%;
+			max-width: 20rem;
+		}
+		.cta,
+		.copy-btn {
+			justify-content: center;
+		}
+		.copy-btn {
+			font-size: 0.78rem;
+		}
+		.teaser-links {
+			flex-direction: column;
+			gap: 0.5rem;
+		}
+		.bridge-map {
+			grid-template-columns: 1fr;
+			gap: 0.85rem;
+		}
+		.bridge-col {
+			flex-direction: row;
+			flex-wrap: wrap;
+		}
+		.map-label {
+			width: 100%;
+		}
+		.bridge-core {
+			flex-direction: row;
+			justify-content: center;
+		}
+		.wire {
+			display: none;
+		}
+		.source-chip,
+		.framework-chip {
+			font-size: 0.7rem;
+			padding: 0.4rem 0.5rem;
+		}
+	}
+
+	@media (forced-colors: active) {
+		.grad-text,
+		.stat-n {
+			background: none;
+			-webkit-text-fill-color: currentColor;
+			color: CanvasText;
+		}
+	}
+
+	@keyframes bridgePulse {
+		0%, 100% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--ac1) 10%, transparent), 0 10px 30px color-mix(in srgb, var(--ac1) 26%, transparent); }
+		50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--ac2) 12%, transparent), 0 12px 36px color-mix(in srgb, var(--ac2) 30%, transparent); }
+	}
+	@keyframes fade {
+		from { opacity: 0; transform: translateY(8px); }
+		to { opacity: 1; transform: translateY(0); }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.eyebrow,
+		.hero-copy h1,
+		.lead,
+		.actions,
+		.stats,
+		.bridge-node {
+			animation: none;
+		}
+		.copy-swap :global([data-icon]) {
+			transition: none;
+		}
+		.copied-toast {
+			transition-property: opacity;
+			transform: translate(-50%, 0);
+		}
+	}
+</style>
+
+<script>
+	function legacyCopy(text: string): boolean {
+		const ta = document.createElement('textarea');
+		ta.value = text;
+		ta.setAttribute('readonly', '');
+		ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;';
+		document.body.appendChild(ta);
+		const sel = document.getSelection();
+		const saved = sel && sel.rangeCount ? sel.getRangeAt(0) : null;
+		ta.select();
+		ta.setSelectionRange(0, text.length);
+		let ok = false;
+		try {
+			ok = document.execCommand('copy');
+		} catch {
+			ok = false;
+		}
+		document.body.removeChild(ta);
+		if (saved && sel) {
+			sel.removeAllRanges();
+			sel.addRange(saved);
+		}
+		return ok;
+	}
+
+	const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+	function placeToast(btn: HTMLElement, e: MouseEvent) {
+		const toast = btn.querySelector<HTMLElement>('.copied-toast');
+		if (!toast) return;
+		if (finePointer.matches && e.detail > 0) {
+			const r = btn.getBoundingClientRect();
+			toast.style.left = e.clientX - r.left + 'px';
+			toast.style.top = e.clientY - r.top + 18 + 'px';
+		} else {
+			toast.style.left = '';
+			toast.style.top = '';
+		}
+	}
+
+	document.querySelectorAll<HTMLElement>('.landing .copy-btn').forEach((btn) => {
+		let timer: ReturnType<typeof setTimeout>;
+		const restLabel = btn.getAttribute('aria-label') || 'Copy install command';
+		btn.addEventListener('click', async (e) => {
+			const text = btn.getAttribute('data-copy') || '';
+			let ok = false;
+			if (navigator.clipboard && window.isSecureContext) {
+				try {
+					await navigator.clipboard.writeText(text);
+					ok = true;
+				} catch {
+					ok = false;
+				}
+			}
+			if (!ok) ok = legacyCopy(text);
+			if (!ok) return;
+			placeToast(btn, e as MouseEvent);
+			btn.setAttribute('data-copied', 'true');
+			btn.setAttribute('aria-label', 'Copied!');
+			clearTimeout(timer);
+			timer = setTimeout(() => {
+				btn.removeAttribute('data-copied');
+				btn.setAttribute('aria-label', restLabel);
+			}, 1400);
+		});
+	});
+</script>

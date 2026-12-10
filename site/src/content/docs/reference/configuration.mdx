@@ -1,0 +1,290 @@
+---
+title: Configuration Reference
+description: Configuration options for the Icon Bridge integration.
+---
+
+import { Aside, Badge } from "@astrojs/starlight/components";
+
+## Configure the `icon` integration
+
+Pass options to `iconBridge({ … })` in **`astro.config.mjs`**:
+
+```diff lang="js" title="astro.config.mjs"
+import { defineConfig } from 'astro/config';
++ import iconBridge from 'icon-bridge';
+
+export default defineConfig({
+	integrations: [
++		iconBridge({ /* options */ })
+	]
+});
+```
+
+All options are optional. Defaults are noted per option below.
+
+---
+
+### `include`
+
+**Type:** `string[]`  
+**Default:** `[]`
+
+The complete icon allowlist. Bare names map to the `local` set; prefixed names select an icon set. Use `prefix:*` to include a whole set.
+
+The Astro integration and Vite plugin default to [`selection: "listed"`](#selection), so only listed icons and their packs are loaded. Set `selection: "all"` to load every installed pack.
+
+```js {7-14}
+import { defineConfig } from "astro/config";
+import iconBridge from "icon-bridge";
+
+export default defineConfig({
+  integrations: [
+    iconBridge({
+      include: [
+        "mdi:account",
+        "mdi:account-plus",
+        "local:logo",
+        // "mdi:*", // entire Material Design set (large)
+      ],
+    }),
+  ],
+});
+```
+
+<Aside type="caution">
+  With `selection: "all"`, **all icons from every installed `@iconify-json/*`
+  package** are loaded. In server output they are included in the server bundle;
+  for large sets this can add megabytes to your deployed function. With the
+  default `"listed"` mode, only listed icons and packs are loaded. See
+  [Deployment & SSR bundles](/guides/deployment/) for guidance.
+</Aside>
+
+---
+
+### `selection`
+
+<Badge text="New" variant="tip" />
+
+**Type:** `"listed" | "all"`
+
+**Default:** `"listed"` for the Astro and Vite integrations, `"all"` for `icon-bridge/core` and `icon-bridge/node`
+
+Icon selection and tree-shaking. `"listed"` keeps only the names listed in [`include`](#include). The `icon-bridge/core` resolver and `icon-bridge/node` APIs default to `"all"` because library runtimes often resolve icon names dynamically.
+
+```js {7-15}
+import { defineConfig } from "astro/config";
+import iconBridge from "icon-bridge";
+
+export default defineConfig({
+  integrations: [
+    iconBridge({
+      include: ["local:logo", "lucide:menu"],
+      selection: "listed",
+    }),
+  ],
+});
+```
+
+- **`selection: "listed"`** keeps only the names listed in `include`. Use this when every icon name is known at build time.
+- **`selection: "all"`** loads every configured icon and ignores `include`. Use it for apps or libraries that resolve provider/runtime icons without a static name.
+
+Tree-shaking filters local collections, installed Iconify packs, virtual runtime data, inline and external sprites, and generated name types. `?icon` imports are unaffected because they resolve from their own module.
+
+With `selection: "listed"` and no `include` entries, no icons are loaded. Component libraries and provider-heavy apps should list their icons or set `selection: "all"` when generating a runtime with `icon-bridge/node`.
+
+For computed names, add every possible value to `include`, then use the name normally:
+
+```tsx
+import { Icon } from "icon-bridge/solid";
+
+<Icon name={current} />;
+```
+
+---
+
+### `sources`
+
+**Type:** `string | { dir: string; prefix?: string } | Array<string | { dir: string; prefix?: string }>`
+
+**Default:** `["src/icons"]`
+
+Configures local icon directories. String entries merge into the default **`local`** set (unprefixed names). Objects with a `prefix` create named sets.
+
+```js {7-12}
+import { defineConfig } from "astro/config";
+import iconBridge from "icon-bridge";
+
+export default defineConfig({
+  integrations: [
+    iconBridge({
+      sources: [
+        "src/icons",
+        "src/assets/icons",
+        { dir: "src/brand-icons", prefix: "brand" },
+        { dir: "src/ui-icons", prefix: "ui" },
+      ],
+    }),
+  ],
+});
+```
+
+- If `sources` is omitted, the default is `["src/icons"]`.
+- If `sources` is provided, the default directory is not added implicitly.
+- Duplicate local paths or duplicate prefixes fail the build.
+
+Reference named icons with their prefix:
+
+```astro
+<Icon name="brand:logo" />
+<Icon name="ui:menu" />
+```
+
+---
+
+### `svgoOptions`
+
+**Type:** [`Config`](https://github.com/svg/svgo/blob/main/lib/svgo.d.ts) (SVGO config object)  
+**Default:** SVGO runs with `preset-default` — removes metadata, comments, and redundant attributes
+
+Override the SVGO configuration used to optimize local `.svg` files at build time. See the [SVGO configuration docs](https://github.com/svg/svgo#configuration) for all available plugins and options.
+
+```js {7-24}
+import { defineConfig } from "astro/config";
+import iconBridge from "icon-bridge";
+
+export default defineConfig({
+  integrations: [
+    iconBridge({
+      svgoOptions: {
+        multipass: true,
+        plugins: [
+          {
+            name: "preset-default",
+            params: {
+              overrides: {
+                // Customize a default plugin option
+                inlineStyles: {
+                  onlyMatchedOnce: false,
+                },
+                // Or disable a default plugin
+                removeDoctype: false,
+              },
+            },
+          },
+          // Convert hard-coded fill/stroke to currentColor so CSS color works
+          {
+            name: "convertColors",
+            params: { currentColor: true },
+          },
+        ],
+      },
+    }),
+  ],
+});
+```
+
+<Aside type="tip">
+  If icons appear invisible or ignore CSS `color`, the source SVG may use a
+  hard-coded fill. Add the `convertColors` plugin (shown above) to replace it
+  with `currentColor`. See
+  [Troubleshooting](/guides/troubleshooting/#icon-color-does-not-change-with-color-or-tailwind-text)
+  for more.
+</Aside>
+
+---
+
+### `dataAttr`
+
+<Badge text="New" variant="tip" />
+
+**Type:** `string | false`  
+**Default:** `"data-icon"`
+
+The data attribute added to each rendered icon. It identifies the icon and acts as a CSS hook (`[data-icon]`, `[data-icon="mdi:account"]`). Pass a custom name to rename it, or `false` to omit it entirely.
+
+```js {7}
+import { defineConfig } from "astro/config";
+import iconBridge from "icon-bridge";
+
+export default defineConfig({
+  integrations: [
+    iconBridge({
+      dataAttr: "data-astro-icon", // rename — or set `false` to remove it
+    }),
+  ],
+});
+```
+
+The default `"data-icon"` is backward compatible — leave it unset unless you need a different attribute name or want to drop it. See [CSS &amp; styling](/guides/styling/) for how the attribute is used in selectors.
+
+---
+
+### `symbolId`
+
+<Badge text="New" variant="tip" />
+
+**Type:** `{ prefix?: string; namespace?: string; format?: "name" | "hash" | "name-hash"; hashLength?: number }`
+
+**Default:** `{ prefix: "icon", namespace: "", format: "name", hashLength: 12 }`
+
+Controls the IDs generated for `<symbol>` elements. Named icons default to readable IDs such as `icon:lucide:home`; `?icon` imports always use a content hash such as `icon:import:0dcf112ac3f0`.
+
+```js {7-12}
+import { defineConfig } from "astro/config";
+import iconBridge from "icon-bridge";
+
+export default defineConfig({
+  integrations: [
+    iconBridge({
+      symbolId: {
+        prefix: "icon",
+        namespace: "app",
+        format: "name",
+        hashLength: 12,
+      },
+    }),
+  ],
+});
+```
+
+- **`prefix`** — first ID segment. Must start with a letter and contain only letters, digits, `_`, or `-`.
+- **`namespace`** — optional segment when multiple apps share one document, for example `icon:app:lucide:home`.
+- **`format`** — `"name"` keeps readable, stable IDs; `"hash"` uses content-addressed IDs; `"name-hash"` includes both.
+- **`hashLength`** — number of hex characters kept from content hashes, from 4 to 16.
+
+Internal SVG IDs such as clip paths and gradients are rewritten deterministically and scoped to the symbol, so the same icon always produces the same markup. `data-icon` remains human-readable.
+
+---
+
+### `sprite`
+
+<Badge text="New" variant="tip" />
+
+**Type:** `{ mode?: "inline" | "external"; fileName?: string; basePath?: string }`
+
+**Default:** `{ mode: "inline", fileName: "icons" }`
+
+Controls whether icons use the document inline sprite or an external SVG asset.
+
+```js {7-10}
+import { defineConfig } from "astro/config";
+import iconBridge from "icon-bridge";
+
+export default defineConfig({
+  integrations: [
+    iconBridge({
+      sprite: {
+        mode: "external",
+        fileName: "icons",
+        basePath: "/assets/",
+      },
+    }),
+  ],
+});
+```
+
+- **`mode`** — `"inline"` keeps the current document sprite. `"external"` emits a content-hashed asset such as `icons.<hash>.svg`.
+- **`fileName`** — base filename for the external asset.
+- **`basePath`** — optional URL base override. Defaults to the Vite/Astro base. If you override it, host the emitted sprite at that path.
+
+External sprites are opt-in because external `<use>` has styling and browser limitations around `currentColor`, CSS variables, shadow DOM, and cross-origin assets. Icons present in the generated sprite use the external URL; runtime/provider icons and `?icon` imports that are not in the sprite fall back to the inline symbol path. When [`selection`](#selection) tree-shaking is enabled, the external asset contains only selected icons.

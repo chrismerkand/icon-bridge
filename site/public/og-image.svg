@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#06101e"/>
+      <stop offset="100%" stop-color="#0a1c33"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f97316" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#7ea4cc" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+    <pattern id="gridFine" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path d="M12 0H0V12" fill="none" stroke="#7ea4cc" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#gridFine)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <circle cx="950" cy="220" r="330" fill="url(#glow)"/>
+  <circle cx="1140" cy="520" r="250" fill="url(#glow2)"/>
+
+  <!-- Bridge mark: same geometry as favicon.svg -->
+  <g transform="translate(855 118) scale(4.25)">
+    <rect width="64" height="64" rx="14" fill="#07111f"/>
+    <rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="#1e3a5f" stroke-opacity="0.55"/>
+    <path d="M14 46V31c0-10 8-18 18-18s18 8 18 18v15" fill="none" stroke="#3b82f6" stroke-width="6" stroke-linecap="round"/>
+    <path d="M23 46V32c0-5 4-9 9-9s9 4 9 9v14" fill="none" stroke="#22d3ee" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="32" cy="46" r="4" fill="#f97316"/>
+  </g>
+
+  <!-- Accent bar -->
+  <rect x="80" y="196" width="6" height="84" rx="3" fill="url(#accent)"/>
+
+  <text x="112" y="258" font-family="'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif" font-size="76" font-weight="700" letter-spacing="-2.5" fill="#f7fbff">Icon Bridge</text>
+
+  <text x="112" y="318" font-family="'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif" font-size="29" font-weight="500" fill="#9db0c7" letter-spacing="-0.2">
+    Bridge every icon into every framework.
+  </text>
+
+  <g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="19" font-weight="500">
+    <rect x="112" y="368" width="150" height="38" rx="8" fill="#0a2444" stroke="#2b5b8f"/>
+    <text x="187" y="393" fill="#8fd8ff" text-anchor="middle">Local SVG</text>
+
+    <rect x="278" y="368" width="132" height="38" rx="8" fill="#0a2444" stroke="#2b5b8f"/>
+    <text x="344" y="393" fill="#8fd8ff" text-anchor="middle">Iconify</text>
+
+    <rect x="426" y="368" width="142" height="38" rx="8" fill="#2a1709" stroke="#7c3f18"/>
+    <text x="497" y="393" fill="#fdba74" text-anchor="middle">Sprites</text>
+
+    <rect x="584" y="368" width="146" height="38" rx="8" fill="#2a1709" stroke="#7c3f18"/>
+    <text x="657" y="393" fill="#fdba74" text-anchor="middle">Type-safe</text>
+  </g>
+
+  <line x1="80" y1="536" x2="1120" y2="536" stroke="#7ea4cc" stroke-opacity="0.18" stroke-width="1"/>
+
+  <text x="112" y="576" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="21" fill="#6f849d" letter-spacing="0.3">
+    chrismerkand.github.io/icon-bridge
+  </text>
+
+  <g transform="translate(1055 548)" fill="#22d3ee" fill-opacity="0.55">
+    <circle cx="0" cy="0" r="3"/>
+    <circle cx="18" cy="0" r="3"/>
+    <circle cx="36" cy="0" r="3" fill="#f97316"/>
+  </g>
+</svg>
