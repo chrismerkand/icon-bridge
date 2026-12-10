@@ -116,25 +116,14 @@ function resolveSelectionConfig(
 function resolveSpriteConfig(
   options: IconBridgeOptions["sprite"],
 ): IconSpriteBuildConfig {
-  const mode: IconSpriteMode = options?.mode ?? "inline";
-  if (mode !== "inline" && mode !== "external") {
+  const mode: IconSpriteMode = options?.mode ?? "dynamic";
+  if (mode !== "dynamic" && mode !== "inline" && mode !== "embedded") {
     throw new Error(
-      `[icon-bridge] Invalid sprite.mode "${mode}". Use "inline" or "external".`,
+      `[icon-bridge] Invalid sprite.mode "${mode}". Use "dynamic", "inline", or "embedded".`,
     );
   }
 
-  const fileName = options?.fileName ?? "icons";
-  if (!/^[A-Za-z0-9._-]+$/.test(fileName)) {
-    throw new Error(
-      `[icon-bridge] Invalid sprite.fileName "${fileName}". Use a base filename with letters, digits, ".", "_" or "-".`,
-    );
-  }
-
-  return {
-    mode,
-    fileName,
-    basePath: options?.basePath,
-  };
+  return { mode };
 }
 
 function validateIconifyPrefixKey(key: string, label = "sources prefix"): void {

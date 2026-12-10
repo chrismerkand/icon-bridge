@@ -6,7 +6,7 @@
 [![npm downloads](https://img.shields.io/npm/dm/icon-bridge)](https://www.npmjs.com/package/icon-bridge)
 [![license](https://img.shields.io/npm/l/icon-bridge)](./LICENSE)
 
-A framework-first icon runtime for React, Vue, Svelte, Preact, and Solid, with an [Astro integration](https://docs.astro.build/en/guides/integrations-guide/) and island entries. Local files and [Iconify](https://iconify.design) sets are optimized with [SVGO](https://github.com/svg/svgo). Every non-inline icon uses a shared `<symbol>` / `<use>` sprite, and repeated icons share one symbol.
+A framework-first icon runtime for React, Vue, Svelte, Preact, and Solid, with an [Astro integration](https://docs.astro.build/en/guides/integrations-guide/) and island entries. Local files and [Iconify](https://iconify.design) sets are optimized with [SVGO](https://github.com/svg/svgo). Every non-inline icon uses a shared `<symbol>` / `<use>` sprite. Each selected icon is compiled to one sprite symbol, and every use references it.
 
 **Features**
 
@@ -19,8 +19,7 @@ A framework-first icon runtime for React, Vue, Svelte, Preact, and Solid, with a
 - `icon-bridge/vite` for pure Vite apps and `icon-bridge/node` for runtime generation
 - `icon-bridge/core` for bundler-independent build-time compilation
 - Deterministic, namespace-aware symbol IDs with content hashing
-- Build-time inline and external sprite generation via `icon-bridge/core` and `icon-bridge/node`
-- Opt-in external sprite output through `sprite.mode: "external"`
+- Build-time inline and embedded sprite generation via `icon-bridge/vite`, `icon-bridge/core`, and `icon-bridge/node`
 - Icon selection and tree-shaking for smaller sprites and runtimes
 
 ## Why icon-bridge?
@@ -33,7 +32,7 @@ A framework-first icon runtime for React, Vue, Svelte, Preact, and Solid, with a
 | Per-directory named prefixes          | ✅          | ❌                    |
 | `?icon` import for one-off SVGs       | ✅          | ❌                    |
 | React / Vue / Svelte / Preact / Solid | ✅          | ❌                    |
-| No separate icon runtime              | ✅          | ❌                    |
+| Tree-shaken icon runtime              | ✅          | ❌                    |
 | SVGO optimization                     | ✅          | ✅                    |
 
 - [Installation](#installation)
@@ -223,6 +222,71 @@ import { runtime } from "virtual:icon-bridge";
 </IconProvider>;
 ```
 
+### Sprite modes
+
+`sprite.mode` controls how icons reach the browser:
+
+| Context                                               | Recommended mode          |
+| ----------------------------------------------------- | ------------------------- |
+| Component library, design system, or micro-frontend   | `embedded`                |
+| Vite app with fixed icon names and an `index.html`    | `inline`                  |
+| App with dynamic names, providers, or `?icon` imports | `dynamic`                 |
+| Astro static, SSR, or hybrid app                      | Astro integration default |
+
+See [Sprite modes](https://chrismerkand.github.io/icon-bridge/guides/sprite-modes/) for the full recommendations.
+
+When icon names are known at build time, Vite can generate the sprite and ship no icon collections or client registration. Set `sprite.mode: "inline"` and provide the generated runtime:
+
+```ts title="vite.config.ts"
+iconBridge({
+  sources: ["src/icons"],
+  include: ["lucide:search", "lucide:menu"],
+  sprite: { mode: "inline" },
+});
+```
+
+```tsx
+import { Icon, IconProvider } from "icon-bridge/react";
+import { runtime } from "virtual:icon-bridge";
+
+<IconProvider runtime={runtime}>
+  <Icon name="lucide:search" size={20} />
+</IconProvider>;
+```
+
+You can also bind the runtime once:
+
+```tsx
+import { createIcon } from "icon-bridge/react";
+import { runtime } from "virtual:icon-bridge";
+
+export const AppIcon = createIcon(runtime);
+```
+
+All names rendered in inline or embedded mode must be present in `include`; missing names fail clearly.
+
+For a component library, inline injection only works when the consumer app emits an `index.html`. Use `sprite.mode: "embedded"` to keep the sprite inside the library runtime:
+
+```ts title="library vite.config.ts"
+iconBridge({
+  include: ["lucide:search", "lucide:menu"],
+  sprite: { mode: "embedded" },
+});
+```
+
+Bind the baked runtime in the library so consumers do not need a provider or plugin:
+
+```tsx
+// library Icon.tsx
+import { createIcon, IconProvider } from "icon-bridge/solid";
+import { runtime } from "virtual:icon-bridge";
+
+export const Icon = createIcon(runtime);
+export { IconProvider };
+```
+
+The library ships the precompiled symbol bodies and registers them on first use. Consumers import the library components directly; no provider, plugin, external sprite, or per-icon components are required. Server output emits inline symbol fallbacks and the client moves them into the shared `#icon-sprite`.
+
 For component libraries, generate a runtime and bind it once:
 
 ```ts
@@ -393,7 +457,7 @@ iconBridge({
 - **`selection: "all"`** loads every configured icon. Use it for apps or libraries that resolve provider/runtime icons without a static name.
 - **`include`** is the complete allowlist. Names may be local (`logo`), prefixed (`lucide:home`), or wildcards (`lucide:*`).
 
-Tree-shaking filters local collections, installed Iconify packs, virtual runtime data, inline and external sprites, and the generated name types. It does not affect `?icon` imports, which stay on the inline path because they are resolved from their own module.
+Tree-shaking filters local collections, installed Iconify packs, virtual runtime data, inline and embedded sprites, and the generated name types. It does not affect `?icon` imports, which stay on the inline path because they are resolved from their own module.
 
 With `selection: "listed"` and no `include` entries, no icons are loaded. Component libraries and provider-heavy apps should list their icons or set `selection: "all"` when generating a runtime with `icon-bridge/node`.
 
@@ -455,23 +519,18 @@ iconBridge({
 
 ### `sprite`
 
-Controls whether icons use an inline document sprite or an external SVG asset.
+Controls how icons reach the browser.
 
 ```js
 iconBridge({
   sprite: {
-    mode: "external", // "inline" (default) or "external"
-    fileName: "icons",
-    basePath: "/assets/",
+    mode: "embedded", // "dynamic" (default), "inline", or "embedded"
   },
 });
 ```
 
-- **`mode`** — `"inline"` keeps the current document sprite. `"external"` emits a content-hashed asset such as `icons.<hash>.svg` and components reference `<url>#<symbol-id>`.
-- **`fileName`** — base filename for the external asset. A content hash and `.svg` extension are appended.
-- **`basePath`** — optional URL base override. Defaults to the Vite/Astro `base`. If you override it, host the emitted sprite at that path.
-
-External sprites are opt-in because external `<use>` has styling and browser limitations around `currentColor`, CSS variables, shadow DOM, and cross-origin assets. Icons known to the external sprite use the asset URL; runtime/provider icons and `?icon` imports that are not in the sprite fall back to the inline symbol path.
+- **`mode`** — `"dynamic"` keeps icon collections and symbol registration in the client runtime. `"inline"` generates the sprite at build time, ships no icon data, and injects it into the Vite HTML document. `"embedded"` keeps precompiled symbol bodies in the client runtime and registers them on first use, for component libraries without an HTML document.
+- Inline mode requires an HTML entry and is intended for apps. Embedded mode is intended for libraries. Dynamic mode is the fallback for runtime/provider icons and `?icon` imports.
 
 ### `svgoOptions`
 

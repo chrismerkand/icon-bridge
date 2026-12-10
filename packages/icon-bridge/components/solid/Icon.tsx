@@ -61,7 +61,10 @@ const IconBase: Component<BaseWithRuntime> = (props) => {
     const value = resolved();
     let html = "";
 
-    if (!value.external && typeof document === "undefined") {
+    if (
+      (!value.staticSprite || value.embedded) &&
+      typeof document === "undefined"
+    ) {
       html += `<symbol id="${value.symbolId}" viewBox="${value.symbolViewBox}" data-icon-symbol>${value.symbolBody}</symbol>`;
     }
     if (props.title) {
@@ -78,10 +81,15 @@ const IconBase: Component<BaseWithRuntime> = (props) => {
   createEffect(
     () => {
       const value = resolved();
-      return { value, inline: props.inline, external: value.external };
+      return {
+        value,
+        inline: props.inline,
+        staticSprite: value.staticSprite,
+        embedded: value.embedded,
+      };
     },
-    ({ value, inline, external }) => {
-      if (!inline && !external) {
+    ({ value, inline, staticSprite, embedded }) => {
+      if (!inline && (!staticSprite || embedded)) {
         registerSymbol(value.symbolId, value.symbolBody, value.symbolViewBox);
       }
     },

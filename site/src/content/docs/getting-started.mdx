@@ -12,7 +12,7 @@ Icon Bridge provides native framework entries for **React**, **Vue**, **Svelte**
 
 The framework entries are the primary API for component files. Astro also has an integration, an Astro-specific `Icon` component for `.astro` files, and island entries for the other frameworks.
 
-Static Astro pages ship no icon-specific client JavaScript. Astro dev/server output adds a small sprite-relocation helper, and hydrated framework components register sprite symbols when needed. See [Runtime behavior](/features/#runtime-behavior) for the exact cases.
+Astro-only static pages without hydrated framework components ship no icon-specific client JavaScript. Astro dev/server output adds a small sprite-relocation helper, and hydrated framework components register sprite symbols when needed. See [Runtime behavior](/features/#runtime-behavior) for the exact cases.
 
 <Aside type="note" title="Choose your setup">
   Building a React, Vue, Svelte, Preact, or Solid app outside Astro? Follow the
@@ -149,17 +149,17 @@ If something does not work as expected, [open an issue](https://github.com/chris
 
 ## Quick reference
 
-| Task | What to do |
-| ---- | ---------- |
-| Add a local icon | Drop a `.svg` file in `src/icons/` |
-| Use an Iconify icon | Install `@iconify-json/<set>` then use `name="set:icon"` |
-| Render in React, Vue, Svelte, Preact, or Solid | Import from `icon-bridge/<framework>` |
-| Render in an Astro `.astro` file | Import from `icon-bridge/astro` |
-| Render in an Astro island | Import from `icon-bridge/astro/<framework>` |
-| Change icon color | Add `class` / `className` or set CSS `color` — needs `currentColor` in the SVG |
-| Change icon size | Add `size` or `width` / `height` props |
-| Fix TypeScript error on `?icon` | Add `/// <reference types="icon-bridge/svg-icon" />` to `src/env.d.ts` |
-| Shrink the icon bundle | List every needed icon in `include` |
+| Task                                           | What to do                                                                     |
+| ---------------------------------------------- | ------------------------------------------------------------------------------ |
+| Add a local icon                               | Drop a `.svg` file in `src/icons/`                                             |
+| Use an Iconify icon                            | Install `@iconify-json/<set>` then use `name="set:icon"`                       |
+| Render in React, Vue, Svelte, Preact, or Solid | Import from `icon-bridge/<framework>`                                          |
+| Render in an Astro `.astro` file               | Import from `icon-bridge/astro`                                                |
+| Render in an Astro island                      | Import from `icon-bridge/astro/<framework>`                                    |
+| Change icon color                              | Add `class` / `className` or set CSS `color` — needs `currentColor` in the SVG |
+| Change icon size                               | Add `size` or `width` / `height` props                                         |
+| Fix TypeScript error on `?icon`                | Add `/// <reference types="icon-bridge/svg-icon" />` to `src/env.d.ts`         |
+| Shrink the icon bundle                         | List every needed icon in `include`                                            |
 
 ## Next steps
 

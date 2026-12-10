@@ -29,5 +29,5 @@ export const config = {
     format: "name" as const,
     hashLength: 12,
   },
-  sprite: { mode: "inline" as const },
+  sprite: { mode: "dynamic" as const },
 };

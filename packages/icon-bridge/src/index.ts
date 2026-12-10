@@ -13,6 +13,8 @@ export type {
   IconSymbolIdConfig,
   IconSymbolIdOptions,
   IconSelectionMode,
+  IconSpriteMode,
+  IconSpriteRuntimeSymbol,
 } from "../typings/integration.js";
 
 /** Icon data from `import icon from "./file.svg?icon"` for `<Icon icon={icon} />`. */
@@ -21,6 +23,17 @@ export type { IconImport } from "../typings/icon-import.js";
 export default function iconBridge(
   opts: IconBridgeOptions = {},
 ): AstroIntegration {
+  if (opts.sprite?.mode === "inline") {
+    throw new Error(
+      '[icon-bridge] sprite.mode "inline" is for Vite apps. Astro static builds already collect and inject the sprite; remove sprite.mode when using the Astro integration.',
+    );
+  }
+  if (opts.sprite?.mode === "embedded") {
+    throw new Error(
+      '[icon-bridge] sprite.mode "embedded" is for Vite library builds. Astro static builds already collect and inject the sprite; remove sprite.mode when using the Astro integration.',
+    );
+  }
+
   return {
     name: "icon-bridge",
     hooks: {
@@ -33,7 +46,7 @@ export default function iconBridge(
       }) {
         const external =
           config.output === "static" ? ["@iconify-json/*"] : undefined;
-        const { root, output, base } = config;
+        const { root, output } = config;
         updateConfig({
           vite: {
             plugins: [
@@ -41,7 +54,6 @@ export default function iconBridge(
                 root,
                 logger,
                 typesFile: ".astro/icon.d.ts",
-                base,
               }),
             ],
             ssr: {

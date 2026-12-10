@@ -127,8 +127,8 @@ describe("createPlugin — load (virtual module)", () => {
   });
 });
 
-describe("createPlugin — external sprite", () => {
-  function spriteConfig(result: string) {
+describe("createPlugin — sprite modes", () => {
+  function runtimeConfig(result: string) {
     const match = result.match(
       /export const config = (\{.*?\});\nexport const runtime = /s,
     );
@@ -136,111 +136,96 @@ describe("createPlugin — external sprite", () => {
     return JSON.parse(match![1]!);
   }
 
-  it("serializes an external sprite descriptor", async () => {
+  it("keeps collections in dynamic mode", async () => {
+    const plugin = makePlugin({ sources: "icons", selection: "all" });
+    const load = plugin.load as (this: unknown, id: string) => Promise<string>;
+
+    const result = await load.call(plugin, RESOLVED_VIRTUAL_ID);
+    const config = runtimeConfig(result);
+
+    expect(result).toContain('"icons"');
+    expect(config.sprite).toEqual({ mode: "dynamic" });
+  });
+
+  it("omits collections from the inline virtual module", async () => {
     const plugin = makePlugin({
       sources: "icons",
-      sprite: { mode: "external", fileName: "icons" },
+      sprite: { mode: "inline" },
       selection: "all",
     });
     const load = plugin.load as (this: unknown, id: string) => Promise<string>;
 
     const result = await load.call(plugin, RESOLVED_VIRTUAL_ID);
-    const config = spriteConfig(result);
+    const config = runtimeConfig(result);
 
-    expect(config.sprite.mode).toBe("external");
-    expect(config.sprite.url).toMatch(/^\/icons\.[a-f0-9]{12}\.svg$/);
-    expect(config.sprite.ids).toContain("icon:local:simple");
-  });
-
-  it("uses the configured base path", async () => {
-    const plugin = createPlugin(
-      {
-        sources: "icons",
-        sprite: { mode: "external" },
-        selection: "all",
-      },
-      { root: FIXTURES_ROOT, logger: mockLogger, base: "/docs/" },
-    );
-    const load = plugin.load as (this: unknown, id: string) => Promise<string>;
-
-    const result = await load.call(plugin, RESOLVED_VIRTUAL_ID);
-    expect(spriteConfig(result).sprite.url).toMatch(
-      /^\/docs\/icons\.[a-f0-9]{12}\.svg$/,
-    );
-  });
-
-  it("emits the external sprite asset", async () => {
-    const plugin = makePlugin({
-      sources: "icons",
-      sprite: { mode: "external" },
-    });
-    const emitted: { fileName: string; source: string }[] = [];
-    const context = {
-      emitFile(file: { fileName: string; source: string }) {
-        emitted.push(file);
-      },
-    };
-
-    await (plugin.generateBundle as Function).call(context, {}, {});
-
-    expect(emitted).toHaveLength(1);
-    expect(emitted[0]!.fileName).toMatch(/^icons\.[a-f0-9]{12}\.svg$/);
-    expect(emitted[0]!.source).toContain("<symbol");
-  });
-});
-
-describe("createPlugin — external sprite dev middleware", () => {
-  it("serves the generated sprite at the configured URL", async () => {
-    const plugin = createPlugin(
-      {
-        sources: "icons",
-        sprite: { mode: "external" },
-        selection: "all",
-      },
-      {
-        root: FIXTURES_ROOT,
-        logger: mockLogger,
-        base: "/docs/",
-      },
-    );
-
-    let middleware:
-      ((req: any, res: any, next: () => void) => Promise<void>) | undefined;
-    const server = {
-      watcher: { add() {}, on() {} },
-      moduleGraph: { invalidateAll() {} },
-      middlewares: {
-        use(fn: typeof middleware) {
-          middleware = fn;
+    expect(result).toContain("export const runtime = { collections: {},");
+    expect(config.sprite).toMatchObject({
+      mode: "inline",
+      symbols: {
+        "local:simple": {
+          id: "icon:local:simple",
+          viewBox: "0 0 24 24",
         },
       },
-      ws: { send() {} },
-    };
+    });
+  });
 
-    (plugin.configureServer as Function).call(plugin, server);
+  it("injects the inline sprite into html", async () => {
+    const plugin = makePlugin({
+      sources: "icons",
+      sprite: { mode: "inline" },
+      selection: "all",
+    });
+    const hook = plugin.transformIndexHtml as any;
+    const result = await hook.handler.call(
+      plugin,
+      "<!doctype html><html><body><main /></body></html>",
+    );
 
+    expect(result).toContain('id="icon-sprite"');
+    expect(result).toContain("icon:local:simple");
+    expect(result).toContain("</body>");
+  });
+
+  it("does not inject dynamic or embedded sprites", async () => {
+    for (const mode of ["dynamic", "embedded"] as const) {
+      const plugin = makePlugin({
+        sources: "icons",
+        sprite: { mode },
+        selection: "all",
+      });
+      const hook = plugin.transformIndexHtml as any;
+      const result = await hook.handler.call(
+        plugin,
+        "<html><body></body></html>",
+      );
+      expect(result).toBeUndefined();
+    }
+  });
+
+  it("serializes embedded symbol bodies without icon collections", async () => {
+    const plugin = makePlugin({
+      sources: "icons",
+      sprite: { mode: "embedded" },
+      selection: "all",
+    });
     const load = plugin.load as (this: unknown, id: string) => Promise<string>;
+
     const result = await load.call(plugin, RESOLVED_VIRTUAL_ID);
-    const config = JSON.parse(
-      result.match(
-        /export const config = (\{.*?\});\nexport const runtime = /s,
-      )![1]!,
-    );
-    const url = config.sprite.url as string;
+    const config = runtimeConfig(result);
 
-    const res = {
-      setHeader: vi.fn(),
-      end: vi.fn(),
-    };
-    const next = vi.fn();
-
-    await middleware!({ url, method: "GET" }, res, next);
-
-    expect(next).not.toHaveBeenCalled();
-    expect(res.setHeader).toHaveBeenCalledWith(
-      "Content-Type",
-      "image/svg+xml; charset=utf-8",
-    );
-    expect(res.end).toHaveBeenCalledWith(expect.stringContaining("<symbol"));
+    expect(result).toContain("export const runtime = { collections: {},");
+    expect(config.sprite).toMatchObject({
+      mode: "embedded",
+      symbols: {
+        "local:simple": {
+          id: "icon:local:simple",
+          viewBox: "0 0 24 24",
+          body: expect.stringContaining("<path"),
+        },
+      },
+    });
+    expect(config.sprite).not.toHaveProperty("url");
+    expect(config.sprite).not.toHaveProperty("ids");
   });
 });

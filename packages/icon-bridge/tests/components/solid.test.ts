@@ -1,7 +1,7 @@
 import { vi, describe, it, expect } from "vitest";
 
 // Stub the JSX component so no Solid compiler is needed in the test environment.
-vi.mock("../../components/solid/Icon.js", () => ({
+vi.mock("../../components/solid/Icon", () => ({
   default: vi.fn().mockName("SolidIcon"),
 }));
 

@@ -11,6 +11,8 @@ Astro uses the same icon pipeline as the framework entries, but connects through
 - **`icon-bridge/astro/react`**, `/vue`, `/svelte`, `/preact`, and `/solid` — icon components for React, Vue, Svelte, Preact, and Solid components inside Astro islands.
 - Shared sprite injection, icon selection, and the generated icon-name types.
 
+Astro handles sprite collection and HTML injection itself. Use the integration’s default runtime mode; setting `sprite.mode: "inline"` or `"embedded"` on the Astro integration throws. See [Sprite modes](/guides/sprite-modes/) for guidance.
+
 <Aside type="note">
   Astro can also host React, Vue, Svelte, Preact, and Solid components as
   islands. See [Framework icons in Astro](/guides/frameworks/) for the island
@@ -110,14 +112,14 @@ export default defineConfig({
 
 ## 3. Choose an Astro entry
 
-| Where you render the icon | Import from |
-| ------------------------- | ----------- |
-| An `.astro` file | `icon-bridge/astro` |
-| A React island | `icon-bridge/astro/react` |
-| A Vue island | `icon-bridge/astro/vue` |
-| A Svelte island | `icon-bridge/astro/svelte` |
-| A Preact island | `icon-bridge/astro/preact` |
-| A Solid island | `icon-bridge/astro/solid` |
+| Where you render the icon | Import from                |
+| ------------------------- | -------------------------- |
+| An `.astro` file          | `icon-bridge/astro`        |
+| A React island            | `icon-bridge/astro/react`  |
+| A Vue island              | `icon-bridge/astro/vue`    |
+| A Svelte island           | `icon-bridge/astro/svelte` |
+| A Preact island           | `icon-bridge/astro/preact` |
+| A Solid island            | `icon-bridge/astro/solid`  |
 
 The Astro `Icon` component takes `name` or `icon`, plus standard SVG attributes. Framework island entries use the same `inline` prop.
 

@@ -9,7 +9,7 @@ import type { ResolvedIconConfig } from "./config.js";
 export function createRuntime(
   loaded: LoadedIconCollections,
   config: ResolvedIconConfig,
-  sprite: IconSpriteRuntime = { mode: "inline" },
+  sprite: IconSpriteRuntime = { mode: "dynamic" },
 ): IconRuntime {
   return {
     collections: loaded.collections,

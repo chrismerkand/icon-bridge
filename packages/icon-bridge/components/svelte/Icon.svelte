@@ -37,7 +37,7 @@
     ? { [resolved.dataAttr.name]: resolved.dataAttr.value }
     : {};
 
-  $: if (!inline && !resolved.external) {
+  $: if (!inline && (!resolved.staticSprite || resolved.embedded)) {
     registerSymbol(
       resolved.symbolId,
       resolved.symbolBody,
@@ -48,7 +48,7 @@
   let isSSR = typeof document === "undefined";
 
   $: spriteHtml =
-    (isSSR && !resolved.external
+    (isSSR && (!resolved.staticSprite || resolved.embedded)
       ? `<symbol id="${resolved.symbolId}" viewBox="${resolved.symbolViewBox}" data-icon-symbol>${resolved.symbolBody}</symbol>`
       : "") +
     (title ? `<title>${escapeHtml(title)}</title>` : "") +

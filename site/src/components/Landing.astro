@@ -36,7 +36,7 @@ const features = [
 	{
 		category: 'Build',
 		title: 'Sprites and dedupe',
-		desc: 'Every non-inline icon uses <symbol> / <use>; repeated icons share one symbol — smaller HTML on icon-heavy pages.',
+		desc: 'Every non-inline icon uses <symbol> / <use>; each selected icon gets one sprite symbol — smaller HTML on icon-heavy pages.',
 		icon: 'lucide:copy',
 		href: '/features/#sprites',
 	},
@@ -63,8 +63,8 @@ const features = [
 	},
 	{
 		category: 'Output',
-		title: 'No separate icon runtime',
-		desc: 'Icons are resolved and compiled ahead of rendering. Static Astro builds ship no icon-specific JavaScript.',
+		title: 'Small, tree-shaken runtime',
+		desc: 'Only the selected icons are bundled. There is no separate icon API or resolver fetch. Astro-only static pages without hydrated framework components ship no icon-specific client JavaScript.',
 		icon: 'lucide:zap',
 		href: '/features/#runtime-behavior',
 	},
@@ -87,7 +87,8 @@ const features = [
 				<h1>Bridge every icon<br /><span class="grad-text">into every framework.</span></h1>
 				<p class="lead">
 					Local SVGs, 300,000+ Iconify icons, sprites, and framework entries — resolved,
-					selected, and optimized at build time. One component. No separate icon runtime.
+					selected, and optimized for your framework. One component. Only selected icons
+					ship.
 				</p>
 				<div class="actions">
 					<a class="cta" href={`${base}/getting-started/`}>
@@ -161,7 +162,7 @@ const features = [
 				<div class="visual-foot">
 					<span>One component</span>
 					<span>Five framework entries</span>
-					<span>No separate icon runtime</span>
+					<span>Only selected icons</span>
 				</div>
 			</div>
 		</div>
@@ -172,8 +173,8 @@ const features = [
 			<span class="kicker">01 — The bridge</span>
 			<h2>One bridge for every icon source</h2>
 			<p>
-				Icons are resolved, deduplicated, and optimized when you build — not loaded from a
-				client-side icon pack. <a href={`${base}/features/`}>Features</a> has examples,
+				Inline and embedded modes compile icons into sprites at build time. Dynamic mode
+				bundles only the selected collections. <a href={`${base}/features/`}>Features</a> has examples,
 				comparisons, and deep dives.
 			</p>
 		</div>
@@ -199,7 +200,7 @@ const features = [
 			<h2>From source to sprite</h2>
 			<p>
 				Reference a local file, an Iconify icon, or an imported SVG with the same
-				<code>Icon</code> component. Repeated icons become shared sprites automatically.
+				<code>Icon</code> component. Every selected icon gets one sprite symbol, whether it is used once or many times.
 			</p>
 			<div class="teaser-links">
 				<a href={`${base}/getting-started/`}>Getting started →</a>

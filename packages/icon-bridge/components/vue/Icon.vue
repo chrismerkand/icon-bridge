@@ -45,7 +45,10 @@ const rendered = computed(() =>
   ),
 );
 
-if (!inline.value && !rendered.value.external) {
+if (
+  !inline.value &&
+  (!rendered.value.staticSprite || rendered.value.embedded)
+) {
   registerSymbol(
     rendered.value.symbolId,
     rendered.value.symbolBody,
@@ -58,7 +61,7 @@ const isSSR = typeof document === "undefined";
 const spriteHtml = computed(() => {
   const r = rendered.value;
   let html = "";
-  if (isSSR && !r.external) {
+  if (isSSR && (!r.staticSprite || r.embedded)) {
     html += `<symbol id="${r.symbolId}" viewBox="${r.symbolViewBox}" data-icon-symbol>${r.symbolBody}</symbol>`;
   }
   if (props.title) html += `<title>${escapeHtml(props.title)}</title>`;

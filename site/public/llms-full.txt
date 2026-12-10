@@ -1,6 +1,6 @@
 # icon-bridge — Full Documentation
 
-> Build-time SVG icon system for React, Vue, Svelte, Preact, Solid, and Astro. Local `.svg` files, Iconify sets, `?icon` imports, automatic sprites, and SVGO optimization — with **no separate icon-data service or fetch layer**. Static Astro builds ship no icon-specific client JavaScript; hydrated framework icons and Astro dev/server output use small sprite helpers. Framework entries are the primary API; Astro adds an integration, an Astro component, and island entries.
+> Build-time SVG icon system for React, Vue, Svelte, Preact, Solid, and Astro. Local `.svg` files, Iconify sets, `?icon` imports, automatic sprites, and SVGO optimization — with **no separate icon-data service or fetch layer**. Astro-only static pages without hydrated framework components ship no icon-specific client JavaScript; hydrated framework icons and Astro dev/server output use small sprite helpers. Framework entries are the primary API; Astro adds an integration, an Astro component, and island entries.
 >
 > Homepage: https://chrismerkand.github.io/icon-bridge/ · npm: https://www.npmjs.com/package/icon-bridge · GitHub: https://github.com/chrismerkand/icon-bridge
 
@@ -125,7 +125,7 @@ Install the latest manually: `npm install icon-bridge@latest`.
 
 ## Features
 
-A **build-time** SVG icon system for React, Vue, Svelte, Preact, Solid, and Astro. Icons are resolved and optimized ahead of rendering. Non-inline icons render as `<symbol>` / `<use>` sprites. Static Astro builds ship no icon-specific client JavaScript; hydrated framework components only register sprite symbols.
+A **build-time** SVG icon system for React, Vue, Svelte, Preact, Solid, and Astro. Inline and embedded modes compile icons at build time. Dynamic mode bundles only the selected collections. Non-inline icons render as `<symbol>` / `<use>` sprites. Astro-only static pages without hydrated framework components ship no icon-specific client JavaScript; hydrated framework components resolve from bundled or build-time data and register sprite symbols when needed.
 
 ### Local SVG files
 
@@ -279,12 +279,13 @@ The same sprite is shared with framework entries and Astro island entries. Set `
 
 There is no separate icon-data service or icon-resolver request. What runs in the browser depends on the rendering mode:
 
-- **Static Astro builds without hydrated framework components** — icons are resolved while rendering and symbols are collected at build time. Static pages ship no icon-specific client JavaScript.
+- **Static Astro builds without hydrated framework components** — icons are resolved while rendering and symbols are collected at build time. These pages ship no icon-specific client JavaScript.
 - **Astro dev and server output** — the integration injects a small helper that relocates `<symbol>` elements into `#icon-sprite` on page load.
-- **Hydrated framework components** — non-inline, non-external icons call `registerSymbol()` to add the symbol to `#icon-sprite` and remove the SSR fallback.
-- **Pure framework apps** — the icon component and runtime data execute inside the framework’s normal bundle.
+- **Hydrated framework components** — non-inline icons resolve from bundled or build-time data and call `registerSymbol()` to add the symbol to `#icon-sprite`, removing the SSR fallback.
+- **Pure framework apps** — dynamic mode resolves from bundled collections; inline and embedded modes resolve from the generated sprite.
 - **`inline`** — inline SVG with no sprite registration.
-- **External sprites** — known icons skip registration; runtime/provider icons and `?icon` imports not in the sprite fall back inline.
+- **Embedded sprite mode** — precompiled symbol bodies are registered on first use; no icon collections ship.
+- **Inline sprite mode** — the sprite is injected into the built HTML; components render only `<use>`.
 
 ### SVGO optimization
 
@@ -489,17 +490,24 @@ iconBridge({
 
 ### `sprite`
 
-- **Type:** `{ mode?: "inline" | "external"; fileName?: string; basePath?: string }`
-- **Default:** `{ mode: "inline", fileName: "icons" }`
+- **Type:** `{ mode?: "dynamic" | "inline" | "embedded" }`
+- **Default:** `{ mode: "dynamic" }`
 
-Controls inline versus external sprite output. `external` emits a content-hashed asset such as `icons.<hash>.svg`; components reference it as `<url>#<symbol-id>`. External sprites are opt-in because external `<use>` has styling and browser limitations around `currentColor`, CSS variables, shadow DOM, and cross-origin assets. Icons present in the sprite use the external URL; runtime/provider icons and `?icon` imports not present in the sprite fall back to the inline symbol path.
+Controls how icons reach the browser. `dynamic` keeps icon collections and symbol registration in the client runtime. `inline` generates the sprite at build time, ships no icon data, and injects it into the Vite HTML document. `embedded` keeps precompiled symbol bodies in the client runtime and registers them on first use, for component libraries without an HTML document.
+
+| Context | Recommended mode | Why |
+| --- | --- | --- |
+| Component library, design system, or micro-frontend | `embedded` | Self-contained; no document injection or asset URL. |
+| Vite app with fixed icon names and an `index.html` | `inline` | Sprite is injected into HTML; no icon collections ship. |
+| App with dynamic names, providers, or `?icon` imports | `dynamic` | Runtime collections and provider merging are required. |
+| Astro static, SSR, or hybrid app | Astro integration default | Astro handles sprite collection and injection itself. |
+
+The current resolver is shared by all modes, so Iconify helper code is present in inline and embedded bundles too. The savings come from not shipping icon collections.
 
 ```js
 iconBridge({
   sprite: {
-    mode: "external",
-    fileName: "icons",
-    basePath: "/assets/",
+    mode: "inline",
   },
 })
 ```
@@ -509,6 +517,7 @@ iconBridge({
 ## More guides (full text online)
 
 - Framework entries: https://chrismerkand.github.io/icon-bridge/guides/pure-frameworks/
+- Sprite modes: https://chrismerkand.github.io/icon-bridge/guides/sprite-modes/
 - Local & Iconify icons: https://chrismerkand.github.io/icon-bridge/guides/customization/
 - SVG imports (?icon): https://chrismerkand.github.io/icon-bridge/guides/icon-imports/
 - CSS & styling: https://chrismerkand.github.io/icon-bridge/guides/styling/

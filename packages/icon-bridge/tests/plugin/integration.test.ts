@@ -91,6 +91,17 @@ describe("iconBridge", () => {
   it("accepts a custom source directory", () => {
     expect(() => iconBridge({ sources: "src/custom-icons" })).not.toThrow();
   });
+  it("rejects inline sprite mode for the Astro integration", () => {
+    expect(() => iconBridge({ sprite: { mode: "inline" } })).toThrow(
+      /Astro static builds/,
+    );
+  });
+
+  it("rejects embedded sprites for the Astro integration", () => {
+    expect(() => iconBridge({ sprite: { mode: "embedded" } })).toThrow(
+      /Vite library builds/,
+    );
+  });
 
   it("does not inject the sprite script into static builds", () => {
     let injected = 0;

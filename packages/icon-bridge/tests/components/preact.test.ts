@@ -1,7 +1,7 @@
 import { vi, describe, it, expect } from "vitest";
 
 // Stub the JSX component so no Preact JSX transform is needed in the test environment.
-vi.mock("../../components/preact/Icon.js", () => ({
+vi.mock("../../components/preact/Icon", () => ({
   default: vi.fn().mockName("PreactIcon"),
 }));
 

@@ -146,11 +146,7 @@ describe("resolveIconConfig", () => {
       format: "name",
       hashLength: 12,
     });
-    expect(config.sprite).toEqual({
-      mode: "inline",
-      fileName: "icons",
-      basePath: undefined,
-    });
+    expect(config.sprite).toEqual({ mode: "dynamic" });
   });
 
   it("resolves custom symbol ID options", () => {
@@ -183,23 +179,22 @@ describe("resolveIconConfig", () => {
     ).toThrow(/Invalid symbolId.prefix/);
   });
 
-  it("resolves external sprite options", () => {
+  it("resolves inline sprite mode", () => {
     const config = resolveIconConfig(
-      {
-        sprite: {
-          mode: "external",
-          fileName: "app-icons",
-          basePath: "/assets/",
-        },
-      },
+      { sprite: { mode: "inline" } },
       { root: FIXTURES_ROOT },
     );
 
-    expect(config.sprite).toEqual({
-      mode: "external",
-      fileName: "app-icons",
-      basePath: "/assets/",
-    });
+    expect(config.sprite).toEqual({ mode: "inline" });
+  });
+
+  it("resolves embedded sprite mode", () => {
+    const config = resolveIconConfig(
+      { sprite: { mode: "embedded" } },
+      { root: FIXTURES_ROOT },
+    );
+
+    expect(config.sprite).toEqual({ mode: "embedded" });
   });
 
   it("rejects invalid sprite options", () => {
@@ -209,12 +204,6 @@ describe("resolveIconConfig", () => {
         { root: FIXTURES_ROOT },
       ),
     ).toThrow(/Invalid sprite.mode/);
-    expect(() =>
-      resolveIconConfig(
-        { sprite: { fileName: "../icons" } },
-        { root: FIXTURES_ROOT },
-      ),
-    ).toThrow(/Invalid sprite.fileName/);
   });
 
   it("defaults selection to all", () => {
@@ -550,7 +539,7 @@ describe("createRuntime", () => {
         format: "name",
         hashLength: 12,
       },
-      sprite: { mode: "inline" },
+      sprite: { mode: "dynamic" },
     });
   });
 });

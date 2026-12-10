@@ -1,19 +1,18 @@
 import { join, normalize, parse } from "node:path";
+import { iconToSVG } from "@iconify/utils";
 import type { Plugin } from "vite";
 import type {
-  IconBridgeCollectionMap,
   IconBridgeOptions,
   IconSpriteRuntime,
 } from "../typings/integration.js";
 import {
   createImportSymbolMetadata,
-  createSpriteFileName,
   generateSprite,
   isPathUnderAnyRoot,
-  joinBasePath,
   loadCollections,
   processSvgFile,
   resolveIconConfig,
+  rewriteInternalIds,
   type IconBridgeLogger,
   type IconSprite,
   type LoadedIconCollections,
@@ -38,8 +37,6 @@ export interface PluginContext {
   typesFile?: string;
   /** Virtual module ID shared by the Astro and pure Vite adapters. */
   virtualModuleId?: string;
-  /** Framework/Vite base path used for external sprite URLs. */
-  base?: string;
 }
 
 /**
@@ -68,13 +65,24 @@ export function createPlugin(
   const virtualModuleId = ctx.virtualModuleId ?? DEFAULT_VIRTUAL_MODULE_ID;
   const typesFile = ctx.typesFile ?? ".icon-bridge/icon.d.ts";
   const resolvedVirtualModuleId = "\0" + virtualModuleId;
-  const base = ctx.base ?? "/";
 
   let loaded: LoadedIconCollections | undefined;
   let spriteState:
-    | { sprite: IconSprite; fileName: string; runtime: IconSpriteRuntime }
-    | undefined;
-  const emittedSprites = new Set<string>();
+    { sprite: IconSprite; runtime: IconSpriteRuntime } | undefined;
+
+  function spriteSymbols(
+    sprite: IconSprite,
+    includeBody = false,
+  ): NonNullable<IconSpriteRuntime["symbols"]> {
+    return Object.fromEntries(
+      sprite.symbols.map((symbol) => [
+        symbol.name,
+        includeBody
+          ? { id: symbol.id, viewBox: symbol.viewBox, body: symbol.body }
+          : { id: symbol.id, viewBox: symbol.viewBox },
+      ]),
+    );
+  }
 
   async function loadIconCollections(): Promise<LoadedIconCollections> {
     if (loaded) return loaded;
@@ -95,23 +103,20 @@ export function createPlugin(
 
   function getSpriteState(
     current: LoadedIconCollections,
-  ):
-    | { sprite: IconSprite; fileName: string; runtime: IconSpriteRuntime }
-    | undefined {
-    if (config.sprite.mode !== "external") return undefined;
+  ): { sprite: IconSprite; runtime: IconSpriteRuntime } | undefined {
+    const mode = config.sprite.mode;
+    if (mode === "dynamic") return undefined;
+
     if (!spriteState) {
       const sprite = generateSprite(current.collections, config.symbolId, {
         logger: coreLogger,
       });
-      const fileName = createSpriteFileName(sprite, config.sprite.fileName);
-      const basePath = config.sprite.basePath ?? base;
+
       spriteState = {
         sprite,
-        fileName,
         runtime: {
-          mode: "external",
-          url: joinBasePath(basePath, fileName),
-          ids: sprite.symbols.map((symbol) => symbol.id),
+          mode,
+          symbols: spriteSymbols(sprite, mode === "embedded"),
         },
       };
     }
@@ -119,7 +124,7 @@ export function createPlugin(
   }
 
   function getSpriteRuntime(current: LoadedIconCollections): IconSpriteRuntime {
-    return getSpriteState(current)?.runtime ?? { mode: "inline" };
+    return getSpriteState(current)?.runtime ?? { mode: "dynamic" };
   }
 
   return {
@@ -157,9 +162,15 @@ export function createPlugin(
             config.svgoOptions,
             (message) => coreLogger.warn(message),
           );
+          const metadata = createImportSymbolMetadata(icon, config.symbolId);
+          const renderData = iconToSVG(icon);
           return `export default ${JSON.stringify({
             ...icon,
-            ...createImportSymbolMetadata(icon, config.symbolId),
+            ...metadata,
+            symbolBody: rewriteInternalIds(renderData.body, metadata.symbolId),
+            symbolViewBox: String(
+              (renderData.attributes as Record<string, unknown>).viewBox ?? "",
+            ),
           })}`;
         } catch (ex) {
           coreLogger.error(
@@ -172,11 +183,15 @@ export function createPlugin(
       if (id === resolvedVirtualModuleId) {
         try {
           const current = await loadIconCollections();
-          return serializeVirtualModule(current.collections, {
-            dataAttr: config.dataAttr,
-            symbolId: config.symbolId,
-            sprite: getSpriteRuntime(current),
-          });
+          const sprite = getSpriteRuntime(current);
+          return serializeVirtualModule(
+            config.sprite.mode === "dynamic" ? current.collections : {},
+            {
+              dataAttr: config.dataAttr,
+              symbolId: config.symbolId,
+              sprite,
+            },
+          );
         } catch (ex) {
           const message = ex instanceof Error ? ex.message : String(ex);
           coreLogger.error(
@@ -189,50 +204,24 @@ export function createPlugin(
       }
     },
 
-    async generateBundle() {
-      if (config.sprite.mode !== "external") return;
-      const current = await loadIconCollections();
-      const state = getSpriteState(current);
-      if (!state) return;
-      const environment =
-        (this as { environment?: { name?: string } }).environment?.name ??
-        "unknown";
-      const key = `${environment}:${state.fileName}`;
-      if (emittedSprites.has(key)) return;
-      this.emitFile({
-        type: "asset",
-        fileName: state.fileName,
-        source: state.sprite.external,
-      });
-      emittedSprites.add(key);
+    transformIndexHtml: {
+      order: "post",
+      async handler(html) {
+        if (config.sprite.mode !== "inline") {
+          return;
+        }
+        if (html.includes('id="icon-sprite"')) return;
+
+        const current = await loadIconCollections();
+        const state = getSpriteState(current);
+        if (!state) return;
+
+        return html.replace(/<\/body>/i, `${state.sprite.inline}</body>`);
+      },
     },
 
     configureServer(server) {
       const { watcher, moduleGraph } = server;
-
-      if (config.sprite.mode === "external") {
-        server.middlewares.use(async (req, res, next) => {
-          try {
-            const current = await loadIconCollections();
-            const state = getSpriteState(current);
-            if (!state?.runtime.url) return next();
-            const pathname = new URL(req.url ?? "/", "http://localhost")
-              .pathname;
-            const spritePath = new URL(state.runtime.url, "http://localhost")
-              .pathname;
-            if (pathname !== spritePath) return next();
-            res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
-            res.setHeader("Cache-Control", "no-cache");
-            if (req.method === "HEAD") {
-              res.end();
-            } else {
-              res.end(state.sprite.external);
-            }
-          } catch (ex) {
-            next(ex instanceof Error ? ex : new Error(String(ex)));
-          }
-        });
-      }
 
       for (const root of config.watchRoots) {
         watcher.add(join(root, "**", "*.svg"));
@@ -249,7 +238,6 @@ export function createPlugin(
           ctx.logger.info("Local icons changed, reloading");
           loaded = undefined;
           spriteState = undefined;
-          emittedSprites.clear();
           await loadIconCollections();
           moduleGraph.invalidateAll();
           server.ws.send({ type: "full-reload" });

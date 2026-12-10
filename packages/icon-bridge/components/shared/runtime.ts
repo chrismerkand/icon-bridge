@@ -15,7 +15,7 @@ export function emptyRuntime(): IconRuntime {
     config: {
       dataAttr: DEFAULT_DATA_ATTR,
       symbolId: resolveSymbolIdConfig(),
-      sprite: { mode: "inline" },
+      sprite: { mode: "dynamic" },
     },
   };
 }

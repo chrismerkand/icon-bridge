@@ -69,7 +69,10 @@ const cacheKey = resolved.symbolId;
 const req = Astro.request;
 const map = cache.get(req) ?? new Map();
 const entry = map.get(cacheKey) ?? ({ count: 0, body: "", viewBox: "" }) as CacheEntry;
-const isFirstUse = !inline && !resolved.external && entry.count === 0;
+const isFirstUse =
+  !inline &&
+  (!resolved.staticSprite || resolved.embedded) &&
+  entry.count === 0;
 entry.count++;
 map.set(cacheKey, entry);
 cache.set(req, map);

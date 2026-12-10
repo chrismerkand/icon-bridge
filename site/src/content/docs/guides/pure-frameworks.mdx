@@ -23,6 +23,8 @@ Each entry exports:
 
 React, Vue, Svelte, Preact, and Solid export `createIcon(runtime)` for binding a component to a baked runtime. Svelte libraries use it inside a wrapper component.
 
+See [Sprite modes](/guides/sprite-modes/) for choosing between `dynamic`, `inline`, and `embedded`.
+
 The Solid entry targets **Solid 2**. Install `solid-js@2` and `@solidjs/web` alongside the matching Vite integration.
 
 <Aside type="note" title="Using Astro?">
@@ -141,9 +143,71 @@ export function App() {
 
 The basic examples assume `lucide:search` is listed in `include`. With the default `selection: "listed"`, add it to your Vite config; otherwise use `selection: "all"` for a demo.
 
+## Inline sprite mode
+
+When icon names are known at build time, Vite can generate the sprite and ship no icon collections or client registration. Set `sprite.mode: "inline"` and provide the generated runtime:
+
+```ts title="vite.config.ts"
+import { defineConfig } from "vite";
+import iconBridge from "icon-bridge/vite";
+
+export default defineConfig({
+  plugins: [
+    iconBridge({
+      sources: ["src/icons"],
+      include: ["lucide:search", "lucide:menu"],
+      sprite: { mode: "inline" },
+    }),
+  ],
+});
+```
+
+```tsx
+import { Icon, IconProvider } from "icon-bridge/react";
+import { runtime } from "virtual:icon-bridge";
+
+<IconProvider runtime={runtime}>
+  <Icon name="lucide:search" size={20} />
+</IconProvider>;
+```
+
+The Vite plugin injects the sprite into the built HTML, and the component renders only `<use href="#…" />`. Inline mode requires an HTML entry, so it is intended for apps. You can also bind the runtime once with `createIcon(runtime)` and export the resulting component.
+
+All names rendered in inline mode must be present in the generated sprite. Dynamic names outside `include` will fail clearly. Astro static builds already generate and inject the sprite, so Astro pages do not need any of this setup.
+
+## Embedded sprite mode for libraries
+
+A component library has no `index.html`, so inline injection cannot reach the consumer. Use `sprite.mode: "embedded"` to keep the sprite inside the library runtime:
+
+```ts title="library vite.config.ts"
+import iconBridge from "icon-bridge/vite";
+
+export default {
+  plugins: [
+    iconBridge({
+      include: ["lucide:search", "lucide:menu"],
+      sprite: { mode: "embedded" },
+    }),
+  ],
+};
+```
+
+Bind the baked runtime in the library so consumers do not need a provider or plugin:
+
+```tsx
+// library Icon.tsx
+import { createIcon, IconProvider } from "icon-bridge/solid";
+import { runtime } from "virtual:icon-bridge";
+
+export const Icon = createIcon(runtime);
+export { IconProvider };
+```
+
+The library build then contains the precompiled symbol bodies and a small registration path. Consumers import the library components directly; no provider, plugin, external asset, or per-icon components are required. Server-rendered output emits inline symbol fallbacks, and the client registers them in the shared `#icon-sprite`.
+
 ## Baked runtime for libraries
 
-Component libraries should ship a runtime so consumers do not need a provider for the library’s own icons:
+If a library needs dynamic icon names or cannot use inline/embedded mode, ship a runtime so consumers do not need a provider for the library’s own icons:
 
 ```ts
 // scripts/generate-icon-runtime.ts
@@ -223,16 +287,7 @@ console.log(sprite.hash);
 
 The same generator is available through `generateSprite()` and `renderSprite()` in `icon-bridge/core`. `include` and `selection` options narrow the loaded collections, so the sprite only contains selected icons and their alias targets.
 
-For Vite apps, enable external output through the plugin:
-
-```ts
-iconBridge({
-  include: ["lucide:search"],
-  sprite: { mode: "external" },
-});
-```
-
-Vite emits a content-hashed SVG asset and components reference it by URL. External sprites are opt-in because external `<use>` has styling and browser limitations; icons not present in the sprite fall back to the inline symbol path.
+For Vite apps, use `sprite: { mode: "inline" }` to inject the generated sprite into the built HTML. For component libraries, use `sprite: { mode: "embedded" }` to keep the sprite in the library runtime.
 
 ## `?icon` imports
 

@@ -15,4 +15,8 @@ export interface IconImport {
   symbolId?: string;
   /** Content hash used by the build plugin to create `symbolId`. */
   contentHash?: string;
+  /** Precompiled symbol body. Present when imported through the Vite plugin. */
+  symbolBody?: string;
+  /** Precompiled viewBox. Present when imported through the Vite plugin. */
+  symbolViewBox?: string;
 }

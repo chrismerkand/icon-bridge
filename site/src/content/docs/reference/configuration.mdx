@@ -88,7 +88,7 @@ export default defineConfig({
 - **`selection: "listed"`** keeps only the names listed in `include`. Use this when every icon name is known at build time.
 - **`selection: "all"`** loads every configured icon and ignores `include`. Use it for apps or libraries that resolve provider/runtime icons without a static name.
 
-Tree-shaking filters local collections, installed Iconify packs, virtual runtime data, inline and external sprites, and generated name types. `?icon` imports are unaffected because they resolve from their own module.
+Tree-shaking filters local collections, installed Iconify packs, virtual runtime data, inline and embedded sprites, and generated name types. `?icon` imports are unaffected because they resolve from their own module.
 
 With `selection: "listed"` and no `include` entries, no icons are loaded. Component libraries and provider-heavy apps should list their icons or set `selection: "all"` when generating a runtime with `icon-bridge/node`.
 
@@ -260,31 +260,39 @@ Internal SVG IDs such as clip paths and gradients are rewritten deterministicall
 
 <Badge text="New" variant="tip" />
 
-**Type:** `{ mode?: "inline" | "external"; fileName?: string; basePath?: string }`
+**Type:** `{ mode?: "dynamic" | "inline" | "embedded" }`
 
-**Default:** `{ mode: "inline", fileName: "icons" }`
+**Default:** `{ mode: "dynamic" }`
 
-Controls whether icons use the document inline sprite or an external SVG asset.
+Controls how icons reach the browser. See [Sprite modes](/guides/sprite-modes/) for guidance on choosing between them.
 
-```js {7-10}
-import { defineConfig } from "astro/config";
-import iconBridge from "icon-bridge";
+```js
+import { defineConfig } from "vite";
+import iconBridge from "icon-bridge/vite";
 
 export default defineConfig({
-  integrations: [
+  plugins: [
     iconBridge({
       sprite: {
-        mode: "external",
-        fileName: "icons",
-        basePath: "/assets/",
+        mode: "inline",
       },
     }),
   ],
 });
 ```
 
-- **`mode`** — `"inline"` keeps the current document sprite. `"external"` emits a content-hashed asset such as `icons.<hash>.svg`.
-- **`fileName`** — base filename for the external asset.
-- **`basePath`** — optional URL base override. Defaults to the Vite/Astro base. If you override it, host the emitted sprite at that path.
+- **`mode: "dynamic"`** — keeps icon collections and symbol registration in the client runtime. This is the default and supports providers, unknown names, and `?icon` imports.
+- **`mode: "inline"`** — generates the sprite at build time, ships no icon data, and injects it into the Vite HTML document. Use this for apps with an `index.html` and fixed icon names.
+- **`mode: "embedded"`** — keeps precompiled symbol bodies in the client runtime and registers them on first use. Use this for component libraries and other builds without an HTML document.
 
-External sprites are opt-in because external `<use>` has styling and browser limitations around `currentColor`, CSS variables, shadow DOM, and cross-origin assets. Icons present in the generated sprite use the external URL; runtime/provider icons and `?icon` imports that are not in the sprite fall back to the inline symbol path. When [`selection`](#selection) tree-shaking is enabled, the external asset contains only selected icons.
+Inline mode is for apps; it needs an HTML entry. Embedded mode is for libraries: the library build keeps the precompiled symbol bodies in its own runtime, so consumers do not need a provider, plugin, external asset, or per-icon components. The first icon rendered on the client registers the symbol in the shared sprite; server rendering emits an inline fallback symbol.
+
+```js
+iconBridge({
+  sources: ["src/icons"],
+  include: ["lucide:search", "lucide:menu"],
+  sprite: { mode: "embedded" },
+});
+```
+
+In inline and embedded modes, every icon name rendered by the app must be present in the generated sprite. Names outside the selected set throw a build/development error instead of falling back to a client runtime.

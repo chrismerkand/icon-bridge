@@ -2,7 +2,6 @@ import { writeFile } from "node:fs/promises";
 import { getIconData, iconToSVG } from "@iconify/utils";
 import type {
   IconBridgeCollectionMap,
-  IconSpriteMode,
   IconSymbolIdConfig,
 } from "../../typings/integration.js";
 import type { IconBridgeLogger } from "./logger.js";
@@ -12,7 +11,7 @@ import {
   rewriteInternalIds,
 } from "./symbol-id.js";
 
-export type SpriteMode = IconSpriteMode;
+export type SpriteMarkupMode = "inline" | "external";
 
 export interface GenerateSpriteOptions {
   /** Root SVG id used for inline sprite markup. @default "icon-sprite" */
@@ -157,24 +156,10 @@ export function generateSprite(
   };
 }
 
-/** Build a content-hashed external sprite filename. */
-export function createSpriteFileName(
-  sprite: IconSprite,
-  baseName = "icons",
-): string {
-  return `${baseName}.${sprite.hash.slice(0, 12)}.svg`;
-}
-
-/** Join a framework base path with a sprite filename. */
-export function joinBasePath(base: string, fileName: string): string {
-  const normalizedBase = base.endsWith("/") ? base : `${base}/`;
-  return `${normalizedBase}${fileName.replace(/^\/+/, "")}`;
-}
-
 /** Select inline or external markup from a generated sprite. */
 export function renderSprite(
   sprite: IconSprite,
-  mode: SpriteMode = "inline",
+  mode: SpriteMarkupMode = "inline",
 ): string {
   return mode === "external" ? sprite.external : sprite.inline;
 }
@@ -183,7 +168,7 @@ export function renderSprite(
 export async function writeSprite(
   filePath: string,
   sprite: IconSprite,
-  mode: SpriteMode = "external",
+  mode: SpriteMarkupMode = "external",
 ): Promise<void> {
   await writeFile(filePath, renderSprite(sprite, mode), "utf8");
 }

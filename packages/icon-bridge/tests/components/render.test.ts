@@ -291,48 +291,85 @@ describe("resolveIcon — symbol IDs", () => {
   });
 });
 
-// ─── External sprites ────────────────────────────────────────────────────────
+// ─── Static sprites ──────────────────────────────────────────────────────────
 
-describe("resolveIcon — external sprites", () => {
-  it("uses the external sprite URL for known symbols", () => {
-    const icon = resolveWithSprite({ name: "test:circle" }, "react", {
-      mode: "external",
-      url: "/icons.abc.svg",
-      ids: ["icon:test:circle"],
+describe("resolveIcon — static sprites", () => {
+  it("resolves a named icon from static sprite metadata without icon data", () => {
+    const icon = resolveWithSprite({ name: "simple" }, "react", {
+      mode: "inline",
+      symbols: {
+        "local:simple": { id: "icon:local:simple", viewBox: "0 0 24 24" },
+      },
     });
 
-    expect(icon.external).toBe(true);
-    expect(icon.href).toBe("/icons.abc.svg#icon:test:circle");
+    expect(icon.staticSprite).toBe(true);
+    expect(icon.symbolBody).toBe("");
+    expect(icon.attrs.viewBox).toBe("0 0 24 24");
+    expect(icon.inner).toContain('<use href="#icon:local:simple" />');
   });
 
-  it("falls back to inline symbols when the symbol is not in the sprite", () => {
-    const icon = resolveWithSprite({ name: "test:circle" }, "react", {
-      mode: "external",
-      url: "/icons.abc.svg",
-      ids: ["icon:test:square"],
-    });
-
-    expect(icon.external).toBe(false);
-    expect(icon.href).toBe("#icon:test:circle");
+  it("fails clearly when a name is missing from the static sprite", () => {
+    expect(() =>
+      resolveWithSprite({ name: "missing" }, "react", {
+        mode: "inline",
+        symbols: {
+          "local:simple": { id: "icon:local:simple", viewBox: "0 0 24 24" },
+        },
+      }),
+    ).toThrow(/not present in the prebuilt sprite/);
   });
 
-  it("falls back to inline symbols when no URL is available", () => {
-    const icon = resolveWithSprite({ icon: SIMPLE_ICON }, "react", {
-      mode: "external",
-      ids: [],
+  it("resolves embedded symbols and exposes their bodies", () => {
+    const body = '<path d="M20 6 9 17l-5-5" />';
+    const icon = resolveWithSprite({ name: "simple" }, "react", {
+      mode: "embedded",
+      symbols: {
+        "local:simple": {
+          id: "icon:local:simple",
+          viewBox: "0 0 24 24",
+          body,
+        },
+      },
     });
 
-    expect(icon.external).toBe(false);
-    expect(icon.href).toMatch(/^#icon:import:/);
+    expect(icon.staticSprite).toBe(true);
+    expect(icon.embedded).toBe(true);
+    expect(icon.symbolBody).toBe(body);
+    expect(icon.href).toBe("#icon:local:simple");
+    expect(icon.inner).toContain(body);
+    expect(icon.inner).not.toContain("<use");
   });
 
-  it("uses the external sprite when no manifest is provided", () => {
-    const icon = resolveWithSprite({ name: "test:circle" }, "react", {
-      mode: "external",
-      url: "/icons.abc.svg",
-    });
+  it("fails clearly when an embedded symbol has no body", () => {
+    expect(() =>
+      resolveWithSprite({ name: "simple" }, "react", {
+        mode: "embedded",
+        symbols: {
+          "local:simple": { id: "icon:local:simple", viewBox: "0 0 24 24" },
+        },
+      }),
+    ).toThrow(/missing its body/);
+  });
 
-    expect(icon.external).toBe(true);
-    expect(icon.href).toBe("/icons.abc.svg#icon:test:circle");
+  it("resolves precompiled ?icon imports without icon data", () => {
+    const body = '<path d="M20 6 9 17l-5-5" />';
+    const icon = resolveWithSprite(
+      {
+        icon: {
+          ...SIMPLE_ICON,
+          symbolId: "icon:import:abcd",
+          symbolBody: body,
+          symbolViewBox: "0 0 24 24",
+        },
+      },
+      "react",
+      { mode: "inline" },
+    );
+
+    expect(icon.staticSprite).toBe(false);
+    expect(icon.symbolId).toBe("icon:import:abcd");
+    expect(icon.symbolBody).toBe(body);
+    expect(icon.symbolViewBox).toBe("0 0 24 24");
+    expect(icon.href).toBe("#icon:import:abcd");
   });
 });

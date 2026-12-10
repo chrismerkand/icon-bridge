@@ -33,7 +33,7 @@ describe("icon-bridge/svelte entry point", () => {
           format: "name",
           hashLength: 12,
         },
-        sprite: { mode: "inline" },
+        sprite: { mode: "dynamic" },
       },
     };
     const anchor = {};

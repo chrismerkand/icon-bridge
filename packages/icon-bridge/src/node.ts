@@ -8,7 +8,7 @@ import {
   resolveIconConfig,
   type IconBridgeLogger,
   type IconSprite,
-  type SpriteMode,
+  type SpriteMarkupMode,
 } from "./core/index.js";
 
 export interface LoadIconRuntimeOptions extends IconBridgeOptions {
@@ -23,7 +23,7 @@ export interface LoadIconSpriteOptions extends LoadIconRuntimeOptions {
 
 export interface WriteIconSpriteOptions extends LoadIconSpriteOptions {
   /** Markup to write. Defaults to the external sprite. */
-  mode?: SpriteMode;
+  mode?: SpriteMarkupMode;
 }
 
 const logger: IconBridgeLogger = {
@@ -45,7 +45,33 @@ export async function loadIconRuntime(
     defaultSelectionMode: "all",
   });
   const loaded = await loadCollections(config, logger);
-  return createRuntime(loaded, config);
+  const mode = config.sprite.mode;
+  if (mode === "dynamic") {
+    return createRuntime(loaded, config, { mode });
+  }
+
+  const sprite = generateSprite(loaded.collections, config.symbolId, {
+    logger,
+  });
+  const symbols = Object.fromEntries(
+    sprite.symbols.map((symbol) => [
+      symbol.name,
+      {
+        id: symbol.id,
+        viewBox: symbol.viewBox,
+        ...(mode === "embedded" ? { body: symbol.body } : {}),
+      },
+    ]),
+  );
+
+  return {
+    collections: {},
+    config: {
+      dataAttr: config.dataAttr,
+      symbolId: config.symbolId,
+      sprite: { mode, symbols },
+    },
+  };
 }
 
 /** Write a static runtime module for a component library build. */
@@ -80,7 +106,7 @@ export async function loadIconSprite(
 /** Build a sprite and return the selected markup. */
 export async function renderIconSprite(
   options: LoadIconSpriteOptions = {},
-  mode: SpriteMode = "inline",
+  mode: SpriteMarkupMode = "inline",
 ): Promise<string> {
   return renderSprite(await loadIconSprite(options), mode);
 }

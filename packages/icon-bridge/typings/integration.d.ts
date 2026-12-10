@@ -41,40 +41,44 @@ export interface IconSymbolIdConfig {
 
 export type IconSelectionMode = "listed" | "all";
 
-export type IconSpriteMode = "inline" | "external";
+/**
+ * How icons reach the browser.
+ *
+ * - `dynamic` keeps icon data in the client runtime and registers symbols.
+ * - `inline` generates the sprite at build time and injects it into the Vite
+ *   HTML document.
+ * - `embedded` keeps precompiled symbol bodies in the client runtime so library
+ *   builds can register them without an HTML document or external asset.
+ */
+export type IconSpriteMode = "dynamic" | "inline" | "embedded";
 
 export interface IconSpriteOptions {
   /**
-   * Inline sprites stay in the document. External sprites are emitted as a
-   * separate SVG asset and referenced by URL. `external` is opt-in because
-   * external `<use>` has styling and browser compatibility limitations.
-   * @default "inline"
+   * Choose how icons reach the browser. `dynamic` is the default runtime mode;
+   * `inline` is for Vite apps with an HTML document; `embedded` is for component
+   * libraries and other builds without an HTML entry.
+   * @default "dynamic"
    */
   mode?: IconSpriteMode;
-  /**
-   * Base filename for an external sprite. A content hash and `.svg` extension
-   * are appended automatically.
-   * @default "icons"
-   */
-  fileName?: string;
-  /**
-   * Optional URL base override. Defaults to the Vite/Astro `base`.
-   */
-  basePath?: string;
 }
 
 export interface IconSpriteBuildConfig {
   mode: IconSpriteMode;
-  fileName: string;
-  basePath?: string;
+}
+
+/** Compact symbol metadata shipped in static sprite mode. */
+export interface IconSpriteRuntimeSymbol {
+  id: string;
+  viewBox: string;
+  /** Symbol body. Present only in embedded sprite mode. */
+  body?: string;
 }
 
 /** Sprite descriptor serialized into the framework runtime. */
 export interface IconSpriteRuntime {
   mode: IconSpriteMode;
-  url?: string;
-  /** Symbol IDs known to exist in the external sprite. */
-  ids?: readonly string[];
+  /** Name-to-symbol metadata used by inline and embedded sprite modes. */
+  symbols?: Record<string, IconSpriteRuntimeSymbol>;
 }
 
 export type IconSource =
@@ -122,9 +126,7 @@ export type IconBridgeOptions = {
    * `icon:<set>:<name>` and `icon:import:<hash>` formats.
    */
   symbolId?: IconSymbolIdOptions;
-  /**
-   * Choose inline or external sprite output.
-   */
+  /** Choose how icons reach the browser. */
   sprite?: IconSpriteOptions;
   /**
    * How `include` is applied. `"listed"` keeps only the names in `include`;

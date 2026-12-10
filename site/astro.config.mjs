@@ -110,6 +110,7 @@ export default defineConfig({
           label: "Framework guides",
           items: [
             { label: "Framework entries", link: "/guides/pure-frameworks/" },
+            { label: "Sprite modes", link: "/guides/sprite-modes/" },
             { label: "Local & Iconify icons", link: "/guides/customization/" },
             { label: "SVG imports (?icon)", link: "/guides/icon-imports/" },
             { label: "CSS & styling", link: "/guides/styling/" },

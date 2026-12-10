@@ -119,7 +119,7 @@ describe("icon selection through the Vite plugin", () => {
     ]);
   });
 
-  it("limits external sprite ids to selected icons", async () => {
+  it("limits embedded symbols to selected icons", async () => {
     const root = await makeRoot({
       "src/icons/home.svg": svg("home"),
       "src/icons/user.svg": svg("user"),
@@ -127,12 +127,14 @@ describe("icon selection through the Vite plugin", () => {
     const { loadVirtual } = makePlugin(root, {
       include: ["home"],
       selection: "listed",
-      sprite: { mode: "external" },
+      sprite: { mode: "embedded" },
     });
 
     const payload = virtualPayload((await loadVirtual())!);
-    expect(payload.config.sprite.mode).toBe("external");
-    expect(payload.config.sprite.ids).toEqual(["icon:local:home"]);
+    expect(payload.config.sprite.mode).toBe("embedded");
+    expect(Object.keys(payload.config.sprite.symbols ?? {})).toEqual([
+      "local:home",
+    ]);
   });
 
   it("reduces installed Iconify packs to selected names", async () => {

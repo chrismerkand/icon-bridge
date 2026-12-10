@@ -19,7 +19,9 @@ export type IconProps =
   | (BaseProps & { name: IconName; icon?: never })
   | (BaseProps & { icon: IconImport; name?: never });
 
-type BaseWithRuntime = IconProps & { runtime?: IconRuntime };
+type BaseWithRuntime = IconProps & {
+  runtime?: IconRuntime;
+};
 
 export default function IconBase(props: BaseWithRuntime) {
   const {
@@ -40,7 +42,8 @@ export default function IconBase(props: BaseWithRuntime) {
     symbolId,
     symbolBody,
     symbolViewBox,
-    external,
+    staticSprite,
+    embedded,
     href,
     dataAttr,
   } = resolveIcon(
@@ -70,10 +73,12 @@ export default function IconBase(props: BaseWithRuntime) {
     );
   }
 
-  if (!external) registerSymbol(symbolId, symbolBody, symbolViewBox);
+  if (!staticSprite || embedded) {
+    registerSymbol(symbolId, symbolBody, symbolViewBox);
+  }
 
   let html = "";
-  if (!external && typeof document === "undefined") {
+  if ((!staticSprite || embedded) && typeof document === "undefined") {
     html += `<symbol id="${symbolId}" viewBox="${symbolViewBox}" data-icon-symbol>${symbolBody}</symbol>`;
   }
   if (title) html += `<title>${escapeHtml(title)}</title>`;

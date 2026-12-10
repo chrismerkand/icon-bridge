@@ -52,7 +52,6 @@ export default function iconBridgeVite(
       logger,
       typesFile,
       virtualModuleId,
-      base: config.base,
     });
     return inner;
   }
@@ -78,9 +77,11 @@ export default function iconBridgeVite(
       const hook = getInner().load as any;
       return hook?.call(this, id);
     },
-    async generateBundle(options, bundle) {
-      const hook = getInner().generateBundle as any;
-      return hook?.call(this, options, bundle);
+    async transformIndexHtml(html, ctx) {
+      const hook = getInner().transformIndexHtml as any;
+      if (!hook) return;
+      if (typeof hook === "function") return hook.call(this, html, ctx);
+      return hook.handler?.call(this, html, ctx);
     },
     configureServer(server) {
       const hook = getInner().configureServer as any;

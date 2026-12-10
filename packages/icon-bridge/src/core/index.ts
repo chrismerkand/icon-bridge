@@ -23,14 +23,12 @@ export {
   truncateHash,
 } from "./symbol-id.js";
 export {
-  createSpriteFileName,
   generateSprite,
-  joinBasePath,
   renderSprite,
   writeSprite,
   type GenerateSpriteOptions,
   type IconSprite,
-  type SpriteMode,
+  type SpriteMarkupMode,
   type SpriteSymbol,
 } from "./sprite.js";
 export { directoryExists, isPathUnderAnyRoot, normalizeRoot } from "./fs.js";

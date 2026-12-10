@@ -2,7 +2,7 @@ import { vi, describe, it, expect } from "vitest";
 
 // Prevent Vitest from transforming the JSX file — the smoke test only cares
 // that the entry-point module re-exports the component correctly.
-vi.mock("../../components/react/Icon.js", () => ({
+vi.mock("../../components/react/Icon", () => ({
   default: vi.fn().mockName("ReactIcon"),
 }));
 

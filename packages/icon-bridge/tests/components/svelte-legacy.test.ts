@@ -33,7 +33,7 @@ describe("icon-bridge/svelte createIcon — Svelte 4 component classes", () => {
           format: "name",
           hashLength: 12,
         },
-        sprite: { mode: "inline" },
+        sprite: { mode: "dynamic" },
       },
     } satisfies IconRuntime;
 

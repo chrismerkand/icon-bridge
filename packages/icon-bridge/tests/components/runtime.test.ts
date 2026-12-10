@@ -31,7 +31,7 @@ describe("icon runtime", () => {
       config: {
         dataAttr: "data-icon",
         symbolId: resolveSymbolIdConfig(),
-        sprite: { mode: "inline" },
+        sprite: { mode: "dynamic" },
       },
     };
     const override: IconRuntime = {
@@ -50,7 +50,7 @@ describe("icon runtime", () => {
       config: {
         dataAttr: "data-app-icon",
         symbolId: resolveSymbolIdConfig({ namespace: "app" }),
-        sprite: { mode: "external", url: "/icons.svg" },
+        sprite: { mode: "embedded" },
       },
     };
 
@@ -62,9 +62,6 @@ describe("icon runtime", () => {
     ]);
     expect(merged.collections.lucide.icons.search).toBeDefined();
     expect(merged.config.dataAttr).toBe("data-app-icon");
-    expect(merged.config.sprite).toEqual({
-      mode: "external",
-      url: "/icons.svg",
-    });
+    expect(merged.config.sprite).toEqual({ mode: "embedded" });
   });
 });

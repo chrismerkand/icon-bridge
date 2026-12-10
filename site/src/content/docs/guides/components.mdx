@@ -79,7 +79,7 @@ By default, every non-inline icon renders as a **`<symbol>`** + **`<use>`** pair
 
 On static builds the symbols are collected into `<svg id="icon-sprite">` after `<body>`. In dev SSR and server output, a small inline script performs the same move at runtime.
 
-Set [`sprite.mode: "external"`](/reference/configuration/#sprite) to emit a content-hashed external SVG asset instead. Components then reference the sprite by URL; icons not present in the sprite fall back to the inline path.
+For fixed icon names in a Vite app, set [`sprite.mode: "inline"`](/reference/configuration/#sprite) to inject the sprite into the built HTML. For component libraries, use `sprite.mode: "embedded"` to keep the precompiled symbol bodies in the library runtime. The default `sprite.mode: "dynamic"` keeps runtime collections for providers, unknown names, and `?icon` imports.
 
 **Inline output** (`inline` — always a full copy of the SVG):
 

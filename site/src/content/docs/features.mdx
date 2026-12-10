@@ -5,9 +5,9 @@ description: Everything Icon Bridge can do — framework entries, Astro componen
 
 import { Card, CardGrid, Tabs, TabItem } from "@astrojs/starlight/components";
 
-Icon Bridge is a **framework-first SVG icon runtime**. It provides native entries for React, Vue, Svelte, Preact, Solid, and Astro. The framework entries are the primary API; Astro uses an integration and adds an Astro component plus island entries for the other frameworks. Icons are resolved and optimized ahead of rendering, and non-inline icons render as shared sprite symbols by default.
+Icon Bridge is a **framework-first SVG icon runtime**. It provides native entries for React, Vue, Svelte, Preact, Solid, and Astro. The framework entries are the primary API; Astro uses an integration and adds an Astro component plus island entries for the other frameworks. Inline and embedded modes compile icons at build time. Dynamic mode bundles only the selected collections. Non-inline icons render as shared sprite symbols.
 
-Static Astro builds ship no icon-specific client JavaScript. Elsewhere, hydrated framework components only register sprite symbols; there is no separate icon-data service or icon-resolver fetch layer.
+Astro-only static pages without hydrated framework components ship no icon-specific client JavaScript. Elsewhere, hydrated framework components resolve from bundled or build-time data and register sprite symbols when needed. There is no separate icon API or resolver fetch layer.
 
 ## Feature overview
 
@@ -27,8 +27,8 @@ Static Astro builds ship no icon-specific client JavaScript. Elsewhere, hydrated
   <Card title="Sprites" icon="list-format">
     Every non-inline icon renders as a `<symbol>` / `<use>` pair. The first use of an icon emits the symbol; repeated uses share it, keeping HTML smaller on icon-heavy pages.
   </Card>
-  <Card title="External sprites" icon="download">
-    Opt into a content-hashed external SVG asset with `sprite.mode: "external"`. Icons reference the sprite by URL; runtime and `?icon` icons fall back inline when needed.
+  <Card title="Inline and embedded sprites" icon="download">
+    Use `sprite.mode: "inline"` for apps with an HTML entry, or `sprite.mode: "embedded"` for component libraries. Embedded mode keeps consumers from adding any icon setup. See [Sprite modes](/guides/sprite-modes/).
   </Card>
   <Card title="SVGO optimization" icon="approve-check">
     Local SVG files are optimized with [SVGO](https://github.com/svg/svgo) at build time. Fine-tune behavior with `svgoOptions` in the integration config.
@@ -103,13 +103,13 @@ Browse available sets on [Iconify Icon Sets](https://icon-sets.iconify.design/) 
 
 The `Icon` from `icon-bridge/astro` is an Astro component — it only works in `.astro` files. For React, Vue, Svelte, Preact, or Solid components inside Astro islands, import from the matching Astro subpath:
 
-| Framework | Import                                         |
-| --------- | ---------------------------------------------- |
-| React     | `import { Icon } from "icon-bridge/astro/react"`   |
-| Vue       | `import { Icon } from "icon-bridge/astro/vue"` |
-| Svelte    | `import { Icon } from "icon-bridge/astro/svelte"`  |
-| Preact    | `import { Icon } from "icon-bridge/astro/preact"`  |
-| Solid     | `import { Icon } from "icon-bridge/astro/solid"`   |
+| Framework | Import                                            |
+| --------- | ------------------------------------------------- |
+| React     | `import { Icon } from "icon-bridge/astro/react"`  |
+| Vue       | `import { Icon } from "icon-bridge/astro/vue"`    |
+| Svelte    | `import { Icon } from "icon-bridge/astro/svelte"` |
+| Preact    | `import { Icon } from "icon-bridge/astro/preact"` |
+| Solid     | `import { Icon } from "icon-bridge/astro/solid"`  |
 
 For standalone framework apps and component libraries, use the native entries (`icon-bridge/react`, `/vue`, `/svelte`, `/preact`, `/solid`) with `IconProvider` or `createIcon`. See [Framework entries](/guides/pure-frameworks/) and [Framework icons in Astro](/guides/frameworks/).
 
@@ -134,9 +134,9 @@ The same `icon` prop works in framework entries and Astro components. See [SVG i
 
 ## Sprites
 
-Every non-inline icon renders through a `<symbol>` / `<use>` pair, even when it appears only once. The first use of a given icon on a page emits the symbol in the shared sprite; later uses reference the same symbol. Repeated icons therefore share one definition, which reduces HTML size on icon-heavy pages without any configuration.
+Every non-inline icon renders through a `<symbol>` / `<use>` pair. Build-time sprites contain one symbol per selected icon, even if that icon is never rendered. In dynamic and embedded modes, the first rendered use registers the symbol in `#icon-sprite`; later uses reuse it. During SSR, framework components may emit a per-icon fallback symbol until hydration.
 
-The same sprite system covers Astro components, framework entries, and Astro island entries. Framework components register missing symbols in the shared `#icon-sprite` element on the client and emit a fallback symbol inside the rendered `<svg>` during SSR, so icons stay deduplicated across frameworks.
+The same sprite system covers Astro components, framework entries, and Astro island entries. Framework components register missing symbols in the shared `#icon-sprite` element on the client and emit a fallback symbol inside the rendered `<svg>` during SSR, so icons end up deduplicated across frameworks.
 
 Set `inline` on any `Icon` component to bypass the sprite and render a full inline `<svg>` instead.
 
@@ -148,12 +148,13 @@ There is no separate icon-data service or icon-resolver request. What runs in th
 
 - **Static Astro builds without hydrated framework components** — icons are resolved while rendering and symbols are collected at build time. Static pages ship no icon-specific client JavaScript.
 - **Astro dev and server output** — the integration injects a small helper that relocates `<symbol>` elements into `#icon-sprite` on page load.
-- **Hydrated framework components** — non-inline, non-external icons call `registerSymbol()` to add the symbol to `#icon-sprite` and remove the SSR fallback.
-- **Pure framework apps** — the icon component and its runtime data execute inside the framework’s normal bundle.
+- **Hydrated framework components** — non-inline icons resolve from bundled or build-time data and call `registerSymbol()` to add the symbol to `#icon-sprite`, removing the SSR fallback.
+- **Pure framework apps** — dynamic mode resolves from bundled collections; inline and embedded modes resolve from the generated sprite.
 - **`inline`** — the SVG is rendered inline and skips sprite registration.
-- **External sprites** — icons present in the external SVG skip registration; runtime/provider icons and `?icon` imports not in the sprite fall back to the inline symbol path.
+- **Embedded sprite mode** — precompiled symbol bodies are registered on first use; the icon component ships no icon collections.
+- **Inline sprite mode** — the sprite is injected into the built HTML; components render only `<use>`.
 
-There is no additional icon runtime beyond your framework’s normal component runtime and, for Astro dev/server output, the sprite-relocation helper.
+Dynamic mode bundles only the selected icon collections; inline and embedded modes omit them. Astro dev/server output also uses the sprite-relocation helper.
 
 ---
 
@@ -239,14 +240,14 @@ See [Deployment & SSR bundles](/guides/deployment/) and the [`include` reference
 
 Both packages integrate SVG icons into Astro. The table below shows the key differences:
 
-| Feature                                                    | icon-bridge | astro-icon |
-| ---------------------------------------------------------- | :---------: | :--------: |
-| Local SVG files                                            |      ✓      |     ✓      |
-| Iconify sets (`@iconify-json/*`)                           |      ✓      |     ✓      |
-| Build-time optimization (SVGO)                             |      ✓      |     ✓      |
-| Sprites (`<symbol>` / `<use>`)                             |      ✓      |     ✓      |
-| `data-icon` CSS attribute                                  |      ✓      |     ✓      |
-| `?icon` SVG import                                         |      ✓      |     —      |
-| Framework entries (React / Vue / Svelte / Preact / Solid)  |      ✓      |     —      |
-| Named prefix sources (`sources`)                           |      ✓      |     —      |
-| SSR `include` filter                                       |      ✓      |     —      |
+| Feature                                                   | icon-bridge | astro-icon |
+| --------------------------------------------------------- | :---------: | :--------: |
+| Local SVG files                                           |      ✓      |     ✓      |
+| Iconify sets (`@iconify-json/*`)                          |      ✓      |     ✓      |
+| Build-time optimization (SVGO)                            |      ✓      |     ✓      |
+| Sprites (`<symbol>` / `<use>`)                            |      ✓      |     ✓      |
+| `data-icon` CSS attribute                                 |      ✓      |     ✓      |
+| `?icon` SVG import                                        |      ✓      |     —      |
+| Framework entries (React / Vue / Svelte / Preact / Solid) |      ✓      |     —      |
+| Named prefix sources (`sources`)                          |      ✓      |     —      |
+| SSR `include` filter                                      |      ✓      |     —      |
