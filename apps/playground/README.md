@@ -30,7 +30,7 @@ pnpm --filter playground build
 pnpm --filter playground preview
 ```
 
-Or run the same scripts from **`playground/`** after installing dependencies (`pnpm install` at the root is enough for workspace packages).
+Or run the same scripts from **`apps/playground/`** after installing dependencies (`pnpm install` at the root is enough for workspace packages).
 
 The dev server prints the local URL (Astro’s default is usually `http://localhost:4321`).
 

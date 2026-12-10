@@ -7,18 +7,18 @@
 From the **repository root** (after `pnpm install` at the root):
 
 ```sh
-pnpm --filter site dev
+pnpm --filter docs dev
 ```
 
 ```sh
-pnpm --filter site build
+pnpm --filter docs build
 ```
 
 ```sh
-pnpm --filter site preview
+pnpm --filter docs preview
 ```
 
-Or run the same `dev`, `build`, and `preview` scripts from **`site/`**. The dev server URL is printed in the terminal (Starlight’s default is `http://localhost:4321`).
+Or run the same `dev`, `build`, and `preview` scripts from **`apps/docs/`**. The dev server URL is printed in the terminal (Starlight’s default is `http://localhost:4321`).
 
 ## Layout
 

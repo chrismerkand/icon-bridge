@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "build": "pnpm --filter icon-bridge --filter site run build",
+    "build": "pnpm --filter icon-bridge --filter docs run build",
     "dev": "pnpm -r run dev",
     "test": "pnpm --filter icon-bridge run test",
     "test:coverage": "pnpm --filter icon-bridge run test:coverage",

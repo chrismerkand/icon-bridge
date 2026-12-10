@@ -19,8 +19,8 @@ Thanks for taking the time to contribute. This repository is a pnpm workspace co
 | Path                    | Purpose                                                   |
 | ----------------------- | --------------------------------------------------------- |
 | `packages/icon-bridge/` | Published npm package                                     |
-| `playground/`           | Astro app that exercises Astro and all framework adapters |
-| `site/`                 | Starlight documentation deployed to GitHub Pages          |
+| `apps/playground/`      | Astro app that exercises Astro and all framework adapters |
+| `apps/docs/`            | Starlight documentation deployed to GitHub Pages          |
 
 ## Local setup
 
@@ -32,9 +32,9 @@ pnpm build
 Useful commands:
 
 ```sh
-pnpm dev                          # watch the package and run the playground/site
+pnpm dev                          # watch the package and run the playground/docs
 pnpm --filter playground dev      # playground only
-pnpm --filter site dev            # docs only
+pnpm --filter docs dev            # docs only
 pnpm lint                         # Prettier check
 pnpm test                         # package unit tests
 pnpm build                        # package + docs build
@@ -86,7 +86,7 @@ Add `!` for breaking changes, for example `feat!: change the public API`.
 
 ## Documentation
 
-Docs live in `site/src/content/docs/`. The site is deployed under `/icon-bridge/` on GitHub Pages. Root-relative Markdown links are prefixed automatically by `site/plugins/remark-base-path.mjs`; custom components must use `import.meta.env.BASE_URL`.
+Docs live in `apps/docs/src/content/docs/`. The docs site is deployed under `/icon-bridge/` on GitHub Pages. Root-relative Markdown links are prefixed automatically by `apps/docs/plugins/remark-base-path.mjs`; custom components must use `import.meta.env.BASE_URL`.
 
 ## Releases
 

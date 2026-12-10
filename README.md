@@ -28,11 +28,11 @@ Full setup, configuration, and API details are in the [**package README**](./pac
 
 A **pnpm workspace** with the npm package, a manual test app, and documentation site sources.
 
-| Path                                              | Role                                                                                     |
-| ------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| [`packages/icon-bridge`](./packages/icon-bridge/) | npm package `icon-bridge`                                                                |
-| [`playground/`](./playground/)                    | Astro app used to exercise the integration ([playground README](./playground/README.md)) |
-| [`site/`](./site/)                                | [Starlight](https://starlight.astro.build) docs site (private package in this repo)      |
+| Path                                              | Role                                                                                          |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| [`packages/icon-bridge`](./packages/icon-bridge/) | npm package `icon-bridge`                                                                     |
+| [`apps/playground/`](./apps/playground/)          | Astro app used to exercise the integration ([playground README](./apps/playground/README.md)) |
+| [`apps/docs/`](./apps/docs/)                      | [Starlight](https://starlight.astro.build) docs site (private package in this repo)           |
 
 **Repository:** [github.com/chrismerkand/icon-bridge](https://github.com/chrismerkand/icon-bridge) · **Issues:** [github.com/chrismerkand/icon-bridge/issues](https://github.com/chrismerkand/icon-bridge/issues) · **Docs:** [chrismerkand.github.io/icon-bridge](https://chrismerkand.github.io/icon-bridge/)
 
@@ -48,17 +48,17 @@ pnpm install
 pnpm dev
 ```
 
-Runs `dev` in every workspace package that defines it (integration build watch, playground, site, etc.). To run only the playground or site:
+Runs `dev` in every workspace app that defines it (integration build watch, playground, docs, etc.). To run only the playground or docs:
 
 ```sh
 pnpm --filter playground dev
 ```
 
 ```sh
-pnpm --filter site dev
+pnpm --filter docs dev
 ```
 
-Build the package and site together (as in root `scripts.build`):
+Build the package and docs together (as in root `scripts.build`):
 
 ```sh
 pnpm build
@@ -68,7 +68,7 @@ pnpm build
 npm run build
 ```
 
-The root script runs filtered builds for `icon-bridge` and `site`; it invokes **pnpm** internally, so [pnpm](https://pnpm.io) must be available on your `PATH`.
+The root script runs filtered builds for `icon-bridge` and `docs`; it invokes **pnpm** internally, so [pnpm](https://pnpm.io) must be available on your `PATH`.
 
 Formatting:
 
