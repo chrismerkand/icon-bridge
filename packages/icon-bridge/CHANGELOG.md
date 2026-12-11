@@ -1,5 +1,11 @@
 # icon-bridge
 
+## 0.8.1
+
+### Patch Changes
+
+- [`a448604`](https://github.com/chrismerkand/icon-bridge/commit/a448604aec1f422a96200b35878fc4c815ceea2dc7540a4c94ab164aa0a71efb) Thanks [@chrismerkand](https://github.com/chrismerkand)! - Refresh repository tooling and formatting. No runtime API changes.
+
 ## 0.8.0
 
 ### Minor Changes
