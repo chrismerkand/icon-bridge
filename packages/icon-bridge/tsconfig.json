@@ -1,7 +1,13 @@
 {
-	"extends": "../../tsconfig.base.json",
 	"include": ["src", "typings"],
 	"compilerOptions": {
+		"declaration": true,
+		"emitDeclarationOnly": false,
+		"strict": true,
+		"moduleResolution": "bundler",
+		"esModuleInterop": true,
+		"skipLibCheck": true,
+		"verbatimModuleSyntax": true,
 		"allowJs": true,
 		"module": "ES2022",
 		"outDir": "./dist",
