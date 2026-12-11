@@ -1,6 +1,6 @@
 {
 	"name": "icon-bridge",
-	"version": "0.8.0",
+	"version": "0.8.1",
 	"description": "A framework-first icon runtime for React, Vue, Svelte, Preact, and Solid, with an Astro integration and optimized shared SVG sprites.",
 	"keywords": [
 		"astro",
