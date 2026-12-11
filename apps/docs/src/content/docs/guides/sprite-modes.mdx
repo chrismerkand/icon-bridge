@@ -1,0 +1,113 @@
+---
+title: Sprite modes
+description: Choose between dynamic, inline, and embedded sprite delivery.
+---
+
+Icon Bridge has three delivery modes:
+
+- **`dynamic`** — icon collections and symbol registration live in the client runtime.
+- **`inline`** — the sprite is generated at build time and injected into the Vite HTML.
+- **`embedded`** — precompiled symbol bodies live in the library/runtime JavaScript.
+
+```ts title="vite.config.ts"
+iconBridge({
+	include: ['lucide:search', 'lucide:menu'],
+	sprite: { mode: 'embedded' },
+});
+```
+
+## Recommendations
+
+| Context                                                         | Recommended mode                                    | Why                                                                                                                       |
+| --------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Component library or design system                              | `embedded`                                          | Precompiled symbols travel with the library. Consumers do not need a provider, plugin, HTML injection, or external asset. |
+| Micro-frontend or library with no HTML entry                    | `embedded`                                          | Self-contained; no document injection or asset URL to coordinate.                                                         |
+| Vite framework app with fixed icon names and an `index.html`    | `inline`                                            | The sprite is injected into the HTML; no icon collections ship to the client.                                             |
+| Framework app with dynamic names, providers, or `?icon` imports | `dynamic`                                           | Runtime collections and provider merging are required.                                                                    |
+| Astro static app                                                | Astro integration default                           | Astro already collects and injects the sprite at build time. Do not set `inline` or `embedded`.                           |
+| Astro SSR or hybrid app                                         | Astro integration default                           | The integration handles server-rendered symbols and the dev sprite relocation script.                                     |
+| Astro app with framework islands                                | Astro integration + `icon-bridge/astro/<framework>` | The app sprite is injected by Astro; island entries provide the framework runtime.                                        |
+| Astro app using an embedded library component                   | Library’s embedded runtime                          | Library icons work without app-level Icon Bridge setup. The app can still use the Astro integration for its own icons.    |
+
+## `dynamic`
+
+This is the default. It keeps icon collections in the client runtime and registers each symbol when it is rendered.
+
+Use `dynamic` when:
+
+- Icon names are not fully known at build time.
+- You use `IconProvider` to merge app icons with library defaults.
+- You use `?icon` imports at runtime.
+- You need fallback behavior for icons outside the generated sprite.
+
+`dynamic` ships icon collections to the browser. When [`selection`](/reference/configuration/#selection) is `listed`, only the names in `include` are loaded.
+
+## `inline`
+
+`inline` generates the sprite at build time and injects it into the Vite HTML document. Components render only `<use>` references.
+
+Use `inline` when:
+
+- The app emits an `index.html`.
+- Every icon name is known at build time.
+- You want icons in the initial HTML without shipping icon collections.
+
+Inline mode requires an HTML entry, so it is intended for apps, not published component libraries. Every rendered name must be present in `include` or covered by `selection`.
+
+## `embedded`
+
+`embedded` generates the sprite at build time and keeps the precompiled symbol bodies in the library/runtime JavaScript. The first icon rendered on the client registers its symbol in the shared `#icon-sprite`; server rendering emits an inline fallback symbol.
+
+Use `embedded` when:
+
+- You ship a component library or design system.
+- The icon set is fixed.
+- Consumers must not add a provider, plugin, sprite file, or per-icon components.
+- There is no `index.html` to inject into.
+
+Every rendered name must be present in `include` or covered by `selection`.
+
+## Binding the runtime
+
+All three modes use the same framework entries. The mode determines what the generated runtime contains, not which component import you use.
+
+Bind the generated runtime once:
+
+```tsx
+import { createIcon, IconProvider } from 'icon-bridge/solid';
+import { runtime } from 'virtual:icon-bridge';
+
+export const Icon = createIcon(runtime);
+export { IconProvider };
+```
+
+Or provide it to a tree:
+
+```tsx
+import { Icon, IconProvider } from 'icon-bridge/solid';
+import { runtime } from 'virtual:icon-bridge';
+
+<IconProvider runtime={runtime}>
+	<Icon name="lucide:search" />
+</IconProvider>;
+```
+
+`createIcon(runtime)` still merges a provider runtime when one is present, so an app can add icons without losing the library’s defaults.
+
+## Astro
+
+The Astro integration handles sprite collection and HTML injection itself. Use the integration’s default runtime mode; setting `sprite.mode: "inline"` or `"embedded"` on the Astro integration throws.
+
+For framework islands, use the matching Astro entry:
+
+```text
+icon-bridge/astro/react
+icon-bridge/astro/vue
+icon-bridge/astro/svelte
+icon-bridge/astro/preact
+icon-bridge/astro/solid
+```
+
+## Implementation note
+
+The current resolver is shared by all three modes, so the Iconify helper code is present in inline and embedded bundles too. The savings in those modes come from not shipping icon collections, not from removing the Iconify helpers.

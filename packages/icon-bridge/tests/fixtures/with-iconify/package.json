@@ -1,7 +1,7 @@
 {
-  "name": "test-with-iconify",
-  "private": true,
-  "dependencies": {
-    "@iconify-json/ri": "*"
-  }
+	"name": "test-with-iconify",
+	"private": true,
+	"dependencies": {
+		"@iconify-json/ri": "*"
+	}
 }

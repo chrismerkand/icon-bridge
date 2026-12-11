@@ -17,9 +17,9 @@
 ## Checklist
 
 - [ ] Tests cover the change (or the change does not need tests)
-- [ ] `pnpm test` passes
-- [ ] `pnpm build` passes
-- [ ] `pnpm lint` passes
+- [ ] `bun run test` passes
+- [ ] `bun run build` passes
+- [ ] `bun run lint` and `bun run format:check` pass
 - [ ] Documentation is updated when behavior changed
 - [ ] A changeset is included for user-facing changes
 - [ ] Package exports and `npm pack --dry-run` were checked when package contents changed

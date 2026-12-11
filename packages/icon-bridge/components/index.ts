@@ -1,3 +1,3 @@
-import Icon from "./Icon.astro";
+import Icon from './Icon.astro';
 
 export { Icon };

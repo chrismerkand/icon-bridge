@@ -1,39 +1,51 @@
 {
-  "name": "icon-bridge-monorepo",
-  "private": true,
-  "version": "0.0.0",
-  "type": "module",
-  "scripts": {
-    "build": "pnpm --filter icon-bridge --filter site run build",
-    "dev": "pnpm -r run dev",
-    "test": "pnpm --filter icon-bridge run test",
-    "test:coverage": "pnpm --filter icon-bridge run test:coverage",
-    "lint": "prettier --check \"**/*.{js,ts,md,json}\"",
-    "format": "prettier --write \"**/*.{js,ts,md,json}\"",
-    "check:package": "pnpm --filter icon-bridge build && pnpm exec publint packages/icon-bridge && pnpm exec attw --pack packages/icon-bridge --profile esm-only --exclude-entrypoints ./astro ./astro/runtime ./astro/react ./astro/preact ./astro/solid ./astro/svelte ./astro/vue ./react ./preact ./solid ./svelte ./vue ./runtime ./svg-icon",
-    "version": "changeset version && pnpm install --no-frozen-lockfile --lockfile-only"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/chrismerkand/icon-bridge.git"
-  },
-  "keywords": [],
-  "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/chrismerkand/icon-bridge/issues"
-  },
-  "homepage": "https://github.com/chrismerkand/icon-bridge#readme",
-  "engines": {
-    "node": ">=22.0.0"
-  },
-  "packageManager": "pnpm@12.28.0",
-  "dependencies": {
-    "@changesets/changelog-github": "^2.0.1",
-    "@changesets/cli": "^3.1.0"
-  },
-  "devDependencies": {
-    "@arethetypeswrong/cli": "^0.18.5",
-    "prettier": "^3.8.4",
-    "publint": "^0.3.25"
-  }
+	"name": "icon-bridge-monorepo",
+	"version": "0.0.0",
+	"private": true,
+	"keywords": [],
+	"homepage": "https://github.com/chrismerkand/icon-bridge#readme",
+	"bugs": {
+		"url": "https://github.com/chrismerkand/icon-bridge/issues"
+	},
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/chrismerkand/icon-bridge.git"
+	},
+	"workspaces": [
+		"packages/*",
+		"apps/*"
+	],
+	"type": "module",
+	"scripts": {
+		"build": "bun --filter icon-bridge build && bun --filter docs build",
+		"dev": "bun run --workspaces --parallel dev",
+		"test": "bun --filter icon-bridge test",
+		"test:coverage": "bun --filter icon-bridge test:coverage",
+		"lint": "oxlint packages/icon-bridge/src packages/icon-bridge/components packages/icon-bridge/tests apps/docs/src apps/playground/src",
+		"format": "oxfmt .",
+		"check:package": "bun --filter icon-bridge build && bunx publint packages/icon-bridge && bunx attw --pack packages/icon-bridge --profile esm-only --exclude-entrypoints ./astro ./astro/runtime ./astro/react ./astro/preact ./astro/solid ./astro/svelte ./astro/vue ./react ./preact ./solid ./svelte ./vue ./runtime ./svg-icon",
+		"version": "bunx changeset version && bun install",
+		"lint:fix": "oxlint --fix packages/icon-bridge/src packages/icon-bridge/components packages/icon-bridge/tests apps/docs/src apps/playground/src",
+		"format:check": "oxfmt --check .",
+		"check": "bun run lint && bun run format:check"
+	},
+	"dependencies": {
+		"@changesets/changelog-github": "^2.0.1",
+		"@changesets/cli": "^3.1.0"
+	},
+	"devDependencies": {
+		"@arethetypeswrong/cli": "^0.18.5",
+		"eslint-plugin-solid": "^0.20.1",
+		"oxfmt": "^0.82.0",
+		"oxlint": "1.97.0",
+		"publint": "^0.3.25"
+	},
+	"engines": {
+		"node": ">=22.0.0"
+	},
+	"trustedDependencies": [
+		"esbuild",
+		"sharp"
+	]
 }

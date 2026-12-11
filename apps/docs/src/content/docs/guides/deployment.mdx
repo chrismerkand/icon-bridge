@@ -1,0 +1,175 @@
+---
+title: Deployment & SSR bundles
+description: Optimize Icon Bridge for static and server-rendered deployments.
+---
+
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
+
+Icon Bridge works with any framework build. The framework entries follow your Vite build, while the Astro integration works with any [Astro deployment target](https://docs.astro.build/en/guides/deploy/).
+
+## Framework apps
+
+For React, Vue, Svelte, Preact, and Solid apps, deploy the output produced by your normal Vite build. `include` still limits which Iconify icons are loaded into the runtime and generated sprites; it does not change your hosting target.
+
+## Astro rendering modes
+
+Astro supports static and server output. Astro 5 and earlier also had a `hybrid` mode; Astro 6+ uses `output: 'server'` with per-route `export const prerender = true` instead. Here is how Icon Bridge behaves in each mode:
+
+| Mode                            | How icons are resolved                                                | `include` behavior                                              |
+| ------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------- |
+| **Static** (`output: 'static'`) | All icons resolved at build time; non-inline icons use shared sprites | Optional: limits build-time data and the generated `Icon` union |
+| **Server** (`output: 'server'`) | Prerendered routes at build time; server routes at request time       | Must cover icons used by both; also limits the server bundle    |
+
+## Static sites (no action needed)
+
+For a fully static Astro site, icon resolution happens at build time. Non-inline icons render as a `<symbol>` + `<use>` pair in the HTML output; `inline` renders a full inline `<svg>`. `include` is not required, but it can limit build-time data and the generated `Icon` name union.
+
+<Tabs syncKey="package-manager">
+<TabItem label="npm">
+
+```sh
+npm run build
+```
+
+</TabItem>
+<TabItem label="pnpm">
+
+```sh
+pnpm build
+```
+
+</TabItem>
+<TabItem label="Yarn">
+
+```sh
+yarn build
+```
+
+</TabItem>
+</Tabs>
+
+The `dist/` folder contains everything — no server JavaScript involved.
+
+## Server output
+
+`include` filters Iconify collections in every output mode. With an SSR adapter, the filtered data is included in the **server JavaScript bundle**; if you install large sets (e.g. `@iconify-json/mdi` with ~7,000 icons), all of them are bundled unless you restrict them with `include`. In static builds the same filter limits build-time data and the generated `Icon` name union.
+
+### Install an adapter
+
+<Tabs syncKey="package-manager">
+<TabItem label="npm">
+
+```sh
+# Vercel
+npm install @astrojs/vercel
+
+# Netlify
+npm install @astrojs/netlify
+
+# Node.js server
+npm install @astrojs/node
+```
+
+</TabItem>
+<TabItem label="pnpm">
+
+```sh
+pnpm add @astrojs/vercel
+pnpm add @astrojs/netlify
+pnpm add @astrojs/node
+```
+
+</TabItem>
+<TabItem label="Yarn">
+
+```sh
+yarn add @astrojs/vercel
+yarn add @astrojs/netlify
+yarn add @astrojs/node
+```
+
+</TabItem>
+</Tabs>
+
+### Full server output (`output: 'server'`)
+
+All routes are server-rendered. Use `include` to limit which Iconify icons ship in the bundle:
+
+```js title="astro.config.mjs"
+import { defineConfig } from 'astro/config';
+import vercel from '@astrojs/vercel';
+import iconBridge from 'icon-bridge';
+
+export default defineConfig({
+	output: 'server',
+	adapter: vercel(),
+	integrations: [
+		iconBridge({
+			include: [
+				// Only ship the icons your server routes actually render
+				'mdi:account',
+				'mdi:home',
+				'mdi:menu',
+				'mdi:close',
+				// To include a whole set (can be large):
+				// "ri:*",
+			],
+		}),
+	],
+});
+```
+
+<Aside type="caution">
+	With `selection: "all"`, **all icons from every installed `@iconify-json/*` package** are included in the server
+	bundle. For large sets this can add megabytes of JSON to your deployed function. The default `"listed"` mode loads
+	only listed packs.
+</Aside>
+
+### Prerendered routes in server output
+
+In Astro 6+, individual routes can still be prerendered with `export const prerender = true` while `output` stays `server`. Prerendered routes resolve icons at build time; server-rendered routes resolve them at request time. Both use the same filtered collection map. List every needed icon in `include`. The selection also limits what is bundled for the server routes:
+
+```js title="astro.config.mjs"
+import { defineConfig } from 'astro/config';
+import node from '@astrojs/node';
+import iconBridge from 'icon-bridge';
+
+export default defineConfig({
+	output: 'server',
+	adapter: node({ mode: 'standalone' }),
+	integrations: [
+		iconBridge({
+			include: ['mdi:account', 'mdi:logout'],
+		}),
+	],
+});
+```
+
+```astro title="src/pages/about.astro"
+---
+export const prerender = true;
+---
+```
+
+Include every icon used by prerendered routes as well as server routes.
+
+## Icons work in `dev` but are missing in production
+
+`include` is applied in dev as well as production. If an icon is missing, confirm it is listed in `include`. With the default `selection: "listed"`, unlisted installed packs are not loaded in either mode. Set `selection: "all"` to load every installed `@iconify-json/*` icon.
+
+```diff title="astro.config.mjs"
+iconBridge({
+  include: [
+-   "mdi:account",
++   "mdi:account",
++   "mdi:settings", // add the missing icon
+  ],
+}),
+```
+
+## Related
+
+- [Framework entries](/guides/pure-frameworks/) — Vite setup for React, Vue, Svelte, Preact, and Solid
+- [`include` configuration option](/reference/configuration/#include) — full option reference
+- [Local & Iconify icons](/guides/customization/) — installing sets and referencing `set:icon`
+- [Troubleshooting](/guides/troubleshooting/#server--ssr-deployments) — common SSR bundle problems

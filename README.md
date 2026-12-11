@@ -17,7 +17,7 @@ framework libraries can ship a baked runtime without Astro.
 **Install**
 
 ```sh
-pnpm add icon-bridge
+bun add icon-bridge
 ```
 
 Full setup, configuration, and API details are in the [**package README**](./packages/icon-bridge/README.md).
@@ -26,59 +26,61 @@ Full setup, configuration, and API details are in the [**package README**](./pac
 
 ## This repository
 
-A **pnpm workspace** with the npm package, a manual test app, and documentation site sources.
+A **Bun workspace** with the npm package, a manual test app, and documentation site sources.
 
-| Path                                              | Role                                                                                     |
-| ------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| [`packages/icon-bridge`](./packages/icon-bridge/) | npm package `icon-bridge`                                                                |
-| [`playground/`](./playground/)                    | Astro app used to exercise the integration ([playground README](./playground/README.md)) |
-| [`site/`](./site/)                                | [Starlight](https://starlight.astro.build) docs site (private package in this repo)      |
+| Path                                              | Role                                                                                          |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| [`packages/icon-bridge`](./packages/icon-bridge/) | npm package `icon-bridge`                                                                     |
+| [`apps/playground/`](./apps/playground/)          | Astro app used to exercise the integration ([playground README](./apps/playground/README.md)) |
+| [`apps/docs/`](./apps/docs/)                      | [Starlight](https://starlight.astro.build) docs site (private package in this repo)           |
 
 **Repository:** [github.com/chrismerkand/icon-bridge](https://github.com/chrismerkand/icon-bridge) · **Issues:** [github.com/chrismerkand/icon-bridge/issues](https://github.com/chrismerkand/icon-bridge/issues) · **Docs:** [chrismerkand.github.io/icon-bridge](https://chrismerkand.github.io/icon-bridge/)
 
 ## Developing locally
 
-Requires Node.js 26 (see `.nvmrc`) and [pnpm](https://pnpm.io) (version pinned in root `package.json`).
+Requires Node.js 26 (see `.nvmrc`) and [Bun](https://bun.sh) (pinned in `.bun-version`).
 
 ```sh
-pnpm install
+bun install
 ```
 
 ```sh
-pnpm dev
+bun run dev
 ```
 
-Runs `dev` in every workspace package that defines it (integration build watch, playground, site, etc.). To run only the playground or site:
+Runs `dev` in every workspace app that defines it (integration build watch, playground, docs, etc.). To run only the playground or docs:
 
 ```sh
-pnpm --filter playground dev
-```
-
-```sh
-pnpm --filter site dev
-```
-
-Build the package and site together (as in root `scripts.build`):
-
-```sh
-pnpm build
+bun --filter playground dev
 ```
 
 ```sh
-npm run build
+bun --filter docs dev
 ```
 
-The root script runs filtered builds for `icon-bridge` and `site`; it invokes **pnpm** internally, so [pnpm](https://pnpm.io) must be available on your `PATH`.
-
-Formatting:
+Build the package and docs together (as in root `scripts.build`):
 
 ```sh
-pnpm format
+bun run build
+```
+
+The root script runs filtered builds for `icon-bridge` and `docs`; it invokes **Bun** internally, so [Bun](https://bun.sh) must be available on your `PATH`.
+
+Formatting and linting:
+
+```sh
+bun run format
 ```
 
 ```sh
-pnpm lint
+bun run lint
 ```
+
+```sh
+bun run check
+```
+
+`bun run check` runs both the oxlint and oxfmt checks.
 
 ## Contributing
 

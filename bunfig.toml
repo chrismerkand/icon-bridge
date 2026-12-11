@@ -1,0 +1,5 @@
+[install]
+minimumReleaseAge = 86400 # 1 day in seconds
+linker = "isolated"
+hoist = false
+publicHoistPattern = ["@bruits/satteri-*"]

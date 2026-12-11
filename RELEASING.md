@@ -7,7 +7,7 @@ The package is versioned with [Changesets](https://github.com/changesets/changes
 1. Add a changeset for user-facing changes:
 
    ```sh
-   pnpm changeset
+   bunx changeset
    ```
 
 2. Merge the changeset into `main`.
@@ -20,7 +20,7 @@ npm trusted publishing can only be configured after a package exists, so the fir
 
 ```sh
 cd packages/icon-bridge
-pnpm build
+bun run build
 npm publish --access public
 ```
 
@@ -68,7 +68,7 @@ If the workflow is unavailable, publish locally after authenticating:
 
 ```sh
 cd packages/icon-bridge
-pnpm test
-pnpm build
+bun run test
+bun run build
 npm publish --access public
 ```

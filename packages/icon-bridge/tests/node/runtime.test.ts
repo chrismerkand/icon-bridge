@@ -1,45 +1,44 @@
-import { describe, expect, it } from "vitest";
-import { loadIconRuntime } from "../../src/node.js";
+import { describe, expect, it } from 'vitest';
 
-const FIXTURES_ROOT = new URL("../fixtures/", import.meta.url);
+import { loadIconRuntime } from '../../src/node.js';
 
-describe("node runtime API", () => {
-  it("keeps collections in dynamic mode", async () => {
-    const runtime = await loadIconRuntime({
-      root: FIXTURES_ROOT,
-      sources: ["icons"],
-    });
+const FIXTURES_ROOT = new URL('../fixtures/', import.meta.url);
 
-    expect(runtime.config.sprite).toEqual({ mode: "dynamic" });
-    expect(Object.keys(runtime.collections)).toContain("local");
-  });
+describe('node runtime API', () => {
+	it('keeps collections in dynamic mode', async () => {
+		const runtime = await loadIconRuntime({
+			root: FIXTURES_ROOT,
+			sources: ['icons'],
+		});
 
-  it("omits collections in inline mode", async () => {
-    const runtime = await loadIconRuntime({
-      root: FIXTURES_ROOT,
-      sources: ["icons"],
-      sprite: { mode: "inline" },
-    });
+		expect(runtime.config.sprite).toEqual({ mode: 'dynamic' });
+		expect(Object.keys(runtime.collections)).toContain('local');
+	});
 
-    expect(runtime.collections).toEqual({});
-    expect(runtime.config.sprite.mode).toBe("inline");
-    expect(runtime.config.sprite.symbols?.["local:simple"]).toEqual({
-      id: "icon:local:simple",
-      viewBox: "0 0 24 24",
-    });
-  });
+	it('omits collections in inline mode', async () => {
+		const runtime = await loadIconRuntime({
+			root: FIXTURES_ROOT,
+			sources: ['icons'],
+			sprite: { mode: 'inline' },
+		});
 
-  it("includes symbol bodies in embedded mode", async () => {
-    const runtime = await loadIconRuntime({
-      root: FIXTURES_ROOT,
-      sources: ["icons"],
-      sprite: { mode: "embedded" },
-    });
+		expect(runtime.collections).toEqual({});
+		expect(runtime.config.sprite.mode).toBe('inline');
+		expect(runtime.config.sprite.symbols?.['local:simple']).toEqual({
+			id: 'icon:local:simple',
+			viewBox: '0 0 24 24',
+		});
+	});
 
-    expect(runtime.collections).toEqual({});
-    expect(runtime.config.sprite.mode).toBe("embedded");
-    expect(runtime.config.sprite.symbols?.["local:simple"]?.body).toContain(
-      "<path",
-    );
-  });
+	it('includes symbol bodies in embedded mode', async () => {
+		const runtime = await loadIconRuntime({
+			root: FIXTURES_ROOT,
+			sources: ['icons'],
+			sprite: { mode: 'embedded' },
+		});
+
+		expect(runtime.collections).toEqual({});
+		expect(runtime.config.sprite.mode).toBe('embedded');
+		expect(runtime.config.sprite.symbols?.['local:simple']?.body).toContain('<path');
+	});
 });

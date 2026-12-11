@@ -1,0 +1,140 @@
+---
+title: Astro Icon component
+description: The Astro Icon component — props, sprites, and inlining.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+The Astro **`Icon`** component from `icon-bridge/astro` renders optimized SVG markup in `.astro` files. It is the Astro-specific component; for icons inside React, Vue, Svelte, Preact, or Solid components, use the [Astro island entries](/guides/frameworks/) or the [framework entries](/guides/pure-frameworks/) outside Astro.
+
+<Aside type="note">
+	The examples assume the icons are available. With the default `selection: "listed"`, list them in `include`; use
+	`selection: "all"` for a demo setup.
+</Aside>
+
+## Astro `Icon`
+
+Import from **`icon-bridge/astro`** and use it like any [Astro component](https://docs.astro.build/en/core-concepts/astro-components/):
+
+```astro
+---
+import { Icon } from "icon-bridge/astro";
+---
+
+<Icon name="logo" />
+```
+
+The Astro `Icon` renders on the **server**. Static pages ship no icon-specific client JavaScript; in dev and server output, the integration injects a small sprite-relocation helper.
+
+### Props
+
+You can pass **`name`** or **`icon`**, plus standard SVG attributes (including ARIA).
+
+| Prop               | Type               | Description                                                                    |
+| ------------------ | ------------------ | ------------------------------------------------------------------------------ |
+| `name`             | `string`           | Local slug (for example `logo` or `logos/astro`) or Iconify id (`mdi:account`) |
+| `icon`             | `IconImport`       | Data from `import x from "*.svg?icon"` — mutually exclusive with `name`        |
+| `title`            | `string`           | Adds a `<title>` for accessibility                                             |
+| `desc`             | `string`           | Adds a `<desc>` when needed                                                    |
+| `size`             | `number \| string` | Shorthand for `width` and `height`                                             |
+| `width` / `height` | `number \| string` | Explicit dimensions                                                            |
+| `inline`           | `boolean`          | When `true`, inlines the SVG without the sprite `<symbol>` path                |
+
+```ts
+interface Props extends HTMLAttributes<'svg'> {
+	name?: string;
+	icon?: IconImport;
+	inline?: boolean;
+	title?: string;
+	desc?: string;
+	size?: number | string;
+	width?: number | string;
+	height?: number | string;
+}
+```
+
+Use **`name`** or **`icon`**, not both. Passing both throws an error instead of silently choosing one.
+
+When `size` and `width`/`height` are both provided, the explicit `width`/`height` values win and `size` is used only as a fallback for the axis that has no explicit value. A dev-mode warning is also logged.
+
+### Sprites and `inline`
+
+By default, every non-inline icon renders as a **`<symbol>`** + **`<use>`** pair. The first use of a given icon on a page emits the symbol; later uses reference the same symbol. This also applies when the icon appears only once — use `inline` if you want a plain inline `<svg>` instead.
+
+**Sprite output** (default — two uses of `"logo"` on one page):
+
+```html
+<!-- Emitted once and moved into a shared sprite near <body> -->
+<svg id="icon-sprite" aria-hidden="true" style="display:none">
+	<symbol id="icon:local:logo" viewBox="0 0 24 24">
+		<path d="…" />
+	</symbol>
+</svg>
+
+<!-- Every <Icon name="logo" /> after the first -->
+<svg data-icon="logo">
+	<use href="#icon:local:logo" />
+</svg>
+```
+
+On static builds the symbols are collected into `<svg id="icon-sprite">` after `<body>`. In dev SSR and server output, a small inline script performs the same move at runtime.
+
+For fixed icon names in a Vite app, set [`sprite.mode: "inline"`](/reference/configuration/#sprite) to inject the sprite into the built HTML. For component libraries, use `sprite.mode: "embedded"` to keep the precompiled symbol bodies in the library runtime. The default `sprite.mode: "dynamic"` keeps runtime collections for providers, unknown names, and `?icon` imports.
+
+**Inline output** (`inline` — always a full copy of the SVG):
+
+```html
+<svg data-icon="logo" viewBox="0 0 24 24">
+	<path d="…" />
+</svg>
+```
+
+Set **`inline`** when:
+
+- the icon only appears once on a page and you want a simpler DOM
+- you need the SVG contents in the light DOM so CSS can target inner elements (paths, circles); you may still need `:global(…)` in Astro scoped styles
+- you are generating static HTML where the `<symbol>` reference would be split across chunks
+
+<Aside type="tip">
+  Framework-specific `Icon` wrappers (React, Vue, Svelte, Preact, Solid) use the same shared sprite system. On the server they emit a fallback `<symbol>` inside the rendered `<svg>`; on the client they register the symbol in `#icon-sprite` before rendering a `<use>`. Pass `inline` to opt a framework icon out of sprite rendering.
+</Aside>
+
+### Example: `name` and Iconify
+
+```astro
+---
+import { Icon } from "icon-bridge/astro";
+---
+
+<Icon name="mdi:account" size={32} title="Account" />
+```
+
+### Example: `icon` import
+
+```astro
+---
+import { Icon } from "icon-bridge/astro";
+import mark from "../assets/mark.svg?icon";
+---
+
+<Icon icon={mark} title="Mark" />
+```
+
+## Passing Astro icons into framework components
+
+You cannot import Astro’s `Icon` directly inside React/Vue/Svelte files. Either:
+
+- In Astro, use the [**Astro island entry**](/guides/frameworks/) (`icon-bridge/astro/react`, etc.).
+- In an app without Astro, use the [framework entry](/guides/pure-frameworks/) (`icon-bridge/react`, etc.) with `IconProvider` or `createIcon`.
+- Or render `Icon` in an `.astro` wrapper and pass the result via [slots or children](https://docs.astro.build/en/guides/framework-components/#passing-children-to-framework-components).
+
+```astro
+---
+import ReactComponent from "./ReactComponent.jsx";
+import { Icon } from "icon-bridge/astro";
+---
+
+<ReactComponent>
+  <Icon name="logo" />
+</ReactComponent>
+```
