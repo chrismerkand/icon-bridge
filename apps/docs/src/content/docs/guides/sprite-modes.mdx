@@ -94,6 +94,16 @@ import { runtime } from 'virtual:icon-bridge';
 
 `createIcon(runtime)` still merges a provider runtime when one is present, so an app can add icons without losing the library’s defaults.
 
+## Partial fill
+
+When an icon has a configured variant with matching geometry, `variant` and `value` render a fractional fill in any sprite mode:
+
+```tsx
+<Icon name="lucide:star" variant="fill" value={0.5} />
+```
+
+Both the base and variant symbols are included automatically. `value` is clamped to `0`–`1` and is not supported with the component-level `inline` prop.
+
 ## Astro
 
 The Astro integration handles sprite collection and HTML injection itself. Use the integration’s default runtime mode; setting `sprite.mode: "inline"` or `"embedded"` on the Astro integration throws.

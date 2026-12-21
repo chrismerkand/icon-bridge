@@ -533,9 +533,12 @@ iconBridge({
 ```tsx
 <Icon name="lucide:star" />
 <Icon name="lucide:star" variant="fill" />
+<Icon name="lucide:star" variant="fill" value={0.5} />
 ```
 
 Variant targets are automatically included in the sprite and generated types when their base icon is selected. `variant` is only valid with `name`. `data-icon` remains the base name; `data-icon-variant` is emitted for variant instances. The target icon must exist in a configured source or installed Iconify pack.
+
+Pass `value` from `0` to `1` for partial fill. `value` requires `variant` and `name`, is not supported with `icon` or the `inline` prop, and is clamped to `0`–`1`. `value <= 0` renders the base icon, `value >= 1` renders the variant, and fractional values render the base plus the clipped variant with `clip-path: inset(...)`. `data-icon-value` is emitted when `value` is set. Base and variant icons must share geometry and `viewBox` for clean alignment; Icon Bridge does not transform outline paths into filled paths.
 
 ---
 

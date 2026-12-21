@@ -6,16 +6,17 @@ import type { IconImport } from '../../typings/icon-import';
 import type { IconName, IconVariant } from '../../typings/icon-name';
 import type { IconRuntime } from '../shared/runtime';
 
-import { resolveIcon, escapeHtml } from '../shared/render';
+import { createSsrSymbols, needsRuntimeSymbol, resolveIcon } from '../shared/render';
 import { emptyRuntime } from '../shared/runtime';
 import { registerSymbol } from '../shared/sprite-registry';
 
-type BaseProps = Omit<JSX.IntrinsicElements['svg'], 'name'> & {
+type BaseProps = Omit<JSX.IntrinsicElements['svg'], 'name' | 'value'> & {
 	size?: number | string;
 	title?: string;
 	desc?: string;
 	inline?: boolean;
 	variant?: IconVariant;
+	value?: number;
 };
 
 export type IconProps =
@@ -27,12 +28,27 @@ type BaseWithRuntime = IconProps & {
 };
 
 export default function IconBase(props: BaseWithRuntime) {
-	const { name, icon, size, width, height, title, desc, inline, variant, runtime = emptyRuntime(), ...rest } = props;
-	const { attrs, inner, symbolId, symbolBody, symbolViewBox, staticSprite, embedded, href, dataAttr } = resolveIcon(
+	const {
+		name,
+		icon,
+		size,
+		width,
+		height,
+		title,
+		desc,
+		inline,
+		variant,
+		value,
+		runtime = emptyRuntime(),
+		...rest
+	} = props;
+	const { attrs, inner, symbols, spriteInner, dataAttr } = resolveIcon(
 		{
 			name: name as string | undefined,
 			variant,
+			value,
 			icon,
+			inline,
 			size,
 			width: width as number | string | undefined,
 			height: height as number | string | undefined,
@@ -56,17 +72,13 @@ export default function IconBase(props: BaseWithRuntime) {
 		);
 	}
 
-	if (!staticSprite || embedded) {
-		registerSymbol(symbolId, symbolBody, symbolViewBox);
+	for (const symbol of symbols) {
+		if (needsRuntimeSymbol(symbol)) {
+			registerSymbol(symbol.symbolId, symbol.symbolBody, symbol.symbolViewBox);
+		}
 	}
 
-	let html = '';
-	if ((!staticSprite || embedded) && typeof document === 'undefined') {
-		html += `<symbol id="${symbolId}" viewBox="${symbolViewBox}" data-icon-symbol>${symbolBody}</symbol>`;
-	}
-	if (title) html += `<title>${escapeHtml(title)}</title>`;
-	if (desc) html += `<desc>${escapeHtml(desc)}</desc>`;
-	html += `<use href="${href}" />`;
+	const html = (typeof document === 'undefined' ? createSsrSymbols(symbols) : '') + spriteInner;
 
 	return (
 		<svg

@@ -19,7 +19,9 @@ export type { IconImport };
 export interface ResolveIconInput {
 	name?: string;
 	variant?: string;
+	value?: number;
 	icon?: IconImport;
+	inline?: boolean;
 	size?: number | string;
 	width?: number | string;
 	height?: number | string;
@@ -27,9 +29,7 @@ export interface ResolveIconInput {
 	desc?: string;
 }
 
-export interface ResolvedIcon {
-	attrs: Record<string, string>;
-	inner: string;
+export interface ResolvedIconSymbol {
 	symbolId: string;
 	symbolBody: string;
 	symbolViewBox: string;
@@ -39,14 +39,40 @@ export interface ResolvedIcon {
 	embedded: boolean;
 	/** `#id` reference for the generated symbol. */
 	href: string;
+}
+
+export interface ResolvedIcon extends ResolvedIconSymbol {
+	attrs: Record<string, string>;
+	inner: string;
 	dataAttr?: {
 		name: string;
 		value: string;
 	};
+	/** All symbols required by the rendered layers, deduplicated by ID. */
+	symbols: ResolvedIconSymbol[];
+	/** Sprite-mode inner markup: title/desc plus layer references. */
+	spriteInner: string;
+	/** Normalized partial-fill value, when provided. */
+	value?: number;
 }
 
 export function escapeHtml(value: string): string {
 	return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/** Whether a symbol needs client registration / SSR fallback markup. */
+export function needsRuntimeSymbol(symbol: ResolvedIconSymbol): boolean {
+	return !symbol.staticSprite || symbol.embedded;
+}
+
+/** Build SSR fallback `<symbol>` markup for symbols that need it. */
+export function createSsrSymbols(symbols: ResolvedIconSymbol[]): string {
+	let html = '';
+	for (const symbol of symbols) {
+		if (!needsRuntimeSymbol(symbol)) continue;
+		html += `<symbol id="${symbol.symbolId}" viewBox="${symbol.symbolViewBox}" data-icon-symbol>${symbol.symbolBody}</symbol>`;
+	}
+	return html;
 }
 
 function editDistance(a: string, b: string): number {
@@ -129,9 +155,12 @@ function createVariantAttrs(
 	attrs: Record<string, string>,
 	runtime: IconRuntime,
 	variant: string | undefined,
+	value: number | undefined,
 ): Record<string, string> {
-	if (variant === undefined || runtime.config.dataAttr === false) return attrs;
-	attrs[`${runtime.config.dataAttr ?? 'data-icon'}-variant`] = variant;
+	if (runtime.config.dataAttr === false) return attrs;
+	const prefix = runtime.config.dataAttr ?? 'data-icon';
+	if (variant !== undefined) attrs[`${prefix}-variant`] = variant;
+	if (value !== undefined) attrs[`${prefix}-value`] = String(value);
 	return attrs;
 }
 
@@ -152,190 +181,54 @@ function staticSymbol(name: string, runtime: IconRuntime, framework: string) {
 	return symbol;
 }
 
-function resolveStaticImport(
-	icon: IconImport,
-	framework: string,
-	runtime: IconRuntime,
-	input: ResolveIconInput,
-): ResolvedIcon {
-	const symbolIdConfig = resolveSymbolIdConfig(runtime.config.symbolId);
-	const symbolId = createImportSymbolId(icon, symbolIdConfig);
-	const symbolBody = icon.symbolBody ?? rewriteInternalIds(icon.body, symbolId);
-	const symbolViewBox = icon.symbolViewBox;
-	if (!symbolViewBox) {
-		throw new Error(
-			`[icon-bridge/${framework}] Static entries require ?icon imports compiled by the Vite plugin. Import "${icon.symbolId ?? 'this icon'}" through the plugin or use the default entry.`,
-		);
-	}
-
-	const resolvedWidth = input.width ?? input.size;
-	const resolvedHeight = input.height ?? input.size;
-	const href = createSymbolHref(symbolId);
-	const contentHash = icon.contentHash ?? hashIconData(icon);
-	const dataIconValue =
-		framework === 'astro' ? `import:${truncateHash(contentHash, symbolIdConfig.hashLength)}` : 'icon-bridge:import';
-
-	return {
-		attrs: createSymbolAttrs(symbolViewBox, resolvedWidth, resolvedHeight),
-		inner: createIconInner(input.title, input.desc, symbolBody),
-		symbolId,
-		symbolBody,
-		symbolViewBox,
-		// Imported icons are not part of the generated sprite, so they still use
-		// runtime registration / SSR fallback even in a static mode.
-		staticSprite: false,
-		embedded: false,
-		href,
-		dataAttr:
-			runtime.config.dataAttr === false
-				? undefined
-				: {
-						name: runtime.config.dataAttr ?? 'data-icon',
-						value: dataIconValue,
-					},
-	};
+function formatClipPercent(value: number): string {
+	return String(Number(((1 - value) * 100).toFixed(4)));
 }
 
-function resolveStaticName(
-	name: string,
-	framework: string,
-	runtime: IconRuntime,
-	input: ResolveIconInput,
-	requestedName: string,
-	variant: string | undefined,
-): ResolvedIcon {
-	const symbol = staticSymbol(name, runtime, framework);
-	const embedded = runtime.config.sprite.mode === 'embedded';
-	const symbolBody = embedded ? (symbol.body ?? '') : '';
-	if (embedded && !symbolBody) {
-		throw new Error(
-			`[icon-bridge/${framework}] Embedded sprite symbol "${symbol.id}" is missing its body. Rebuild with sprite.mode "embedded".`,
-		);
-	}
+function createLayerMarkup(layers: ResolvedIconSymbol[], value: number | undefined): string {
+	if (layers.length === 1) return `<use href="${layers[0]!.href}" />`;
 
-	const resolvedWidth = input.width ?? input.size;
-	const resolvedHeight = input.height ?? input.size;
-	const href = createSymbolHref(symbol.id);
-	return {
-		attrs: createVariantAttrs(createSymbolAttrs(symbol.viewBox, resolvedWidth, resolvedHeight), runtime, variant),
-		inner: createIconInner(input.title, input.desc, embedded ? symbolBody : `<use href="${href}" />`),
-		symbolId: symbol.id,
-		symbolBody,
-		symbolViewBox: symbol.viewBox,
-		staticSprite: true,
-		embedded,
-		href,
-		dataAttr: createDataAttr(runtime, requestedName),
-	};
+	const base = layers[0]!;
+	const variant = layers[1]!;
+	const hidden = formatClipPercent(value ?? 0);
+	return `<use href="${base.href}" /><g style="clip-path: inset(0 ${hidden}% 0 0)"><use href="${variant.href}" /></g>`;
 }
 
-function resolveDynamicImport(
-	icon: IconImport,
-	framework: string,
-	runtime: IconRuntime,
-	input: ResolveIconInput,
-): ResolvedIcon {
-	const symbolIdConfig = resolveSymbolIdConfig(runtime.config.symbolId);
-	const symbolId = createImportSymbolId(icon, symbolIdConfig);
-
-	let body = icon.symbolBody;
-	let viewBox = icon.symbolViewBox;
-	if (!body || !viewBox) {
-		const renderData = iconToSVG(icon);
-		body ??= rewriteInternalIds(renderData.body, symbolId);
-		viewBox ??= String((renderData.attributes as Record<string, unknown>).viewBox ?? '');
+function dedupeSymbols(layers: ResolvedIconSymbol[]): ResolvedIconSymbol[] {
+	const seen = new Set<string>();
+	const symbols: ResolvedIconSymbol[] = [];
+	for (const layer of layers) {
+		if (seen.has(layer.symbolId)) continue;
+		seen.add(layer.symbolId);
+		symbols.push(layer);
 	}
-
-	const resolvedWidth = input.width ?? input.size;
-	const resolvedHeight = input.height ?? input.size;
-	const href = createSymbolHref(symbolId);
-	const contentHash = icon.contentHash ?? hashIconData(icon);
-	const dataIconValue =
-		framework === 'astro' ? `import:${truncateHash(contentHash, symbolIdConfig.hashLength)}` : 'icon-bridge:import';
-
-	return {
-		attrs: createSymbolAttrs(viewBox, resolvedWidth, resolvedHeight),
-		inner: createIconInner(input.title, input.desc, body),
-		symbolId,
-		symbolBody: body,
-		symbolViewBox: viewBox,
-		staticSprite: false,
-		embedded: false,
-		href,
-		dataAttr:
-			runtime.config.dataAttr === false
-				? undefined
-				: {
-						name: runtime.config.dataAttr ?? 'data-icon',
-						value: dataIconValue,
-					},
-	};
+	return symbols;
 }
 
-export function resolveIcon(
-	input: ResolveIconInput,
-	framework: string,
-	runtime: IconRuntime = emptyRuntime(),
-): ResolvedIcon {
-	const { name, variant, icon, size, width, height, title, desc } = input;
+function resolveNamedLayer(name: string, framework: string, runtime: IconRuntime): ResolvedIconSymbol {
+	if (runtime.config.sprite.mode !== 'dynamic') {
+		const symbol = staticSymbol(name, runtime, framework);
+		const embedded = runtime.config.sprite.mode === 'embedded';
+		const symbolBody = embedded ? (symbol.body ?? '') : '';
+		if (embedded && !symbolBody) {
+			throw new Error(
+				`[icon-bridge/${framework}] Embedded sprite symbol "${symbol.id}" is missing its body. Rebuild with sprite.mode "embedded".`,
+			);
+		}
+		return {
+			symbolId: symbol.id,
+			symbolBody,
+			symbolViewBox: symbol.viewBox,
+			staticSprite: true,
+			embedded,
+			href: createSymbolHref(symbol.id),
+		};
+	}
+
 	const collections = runtime.collections;
-	const config = runtime.config;
-	const isDev = (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true;
-
-	if (icon != null && name != null) {
-		throw new Error('[icon-bridge] Use either "name" or "icon", not both.');
-	}
-	if (icon == null && name == null) {
-		throw new Error('[icon-bridge] Either "name" or "icon" must be provided.');
-	}
-	if (icon != null && variant !== undefined) {
-		throw new Error('[icon-bridge] Use "variant" with "name", not with the "icon" prop.');
-	}
-	if (isDev) {
-		if (size != null && (width != null || height != null)) {
-			console.warn('[icon-bridge] Use either "size" or "width"/"height", not both. "width"/"height" takes priority.');
-		}
-	}
-
-	const requestedName = name as string | undefined;
-	let effectiveName = requestedName;
-	if (variant !== undefined) {
-		const mapping = config.variants?.[variant];
-		if (!mapping) {
-			const available = Object.keys(config.variants ?? {});
-			throw new Error(
-				`[icon-bridge/${framework}] Unknown icon variant "${variant}".${available.length > 0 ? ` Available variants: ${available.join(', ')}.` : ' No variants are configured.'}`,
-			);
-		}
-		const target = variantTarget(mapping, requestedName as string);
-		if (!target) {
-			const availableForIcon = Object.entries(config.variants ?? {})
-				.filter(([, candidate]) => variantTarget(candidate, requestedName as string) !== undefined)
-				.map(([name]) => name);
-			throw new Error(
-				`[icon-bridge/${framework}] Icon "${requestedName}" has no "${variant}" variant.${availableForIcon.length > 0 ? ` Available variants for this icon: ${availableForIcon.join(', ')}.` : ' No variants are configured for this icon.'}`,
-			);
-		}
-		effectiveName = target;
-	}
-
-	if (config.sprite.mode !== 'dynamic') {
-		if (icon != null) {
-			return resolveStaticImport(icon, framework, runtime, input);
-		}
-		return resolveStaticName(effectiveName as string, framework, runtime, input, requestedName as string, variant);
-	}
-
-	if (icon != null) {
-		return resolveDynamicImport(icon, framework, runtime, input);
-	}
-
-	const resolvedWidth = width ?? size;
-	const resolvedHeight = height ?? size;
-	const iconName = effectiveName as string;
-	const colonIdx = iconName.indexOf(':');
-	const setName = colonIdx === -1 ? 'local' : iconName.slice(0, colonIdx);
-	const iconKey = colonIdx === -1 ? iconName : iconName.slice(colonIdx + 1);
+	const colonIdx = name.indexOf(':');
+	const setName = colonIdx === -1 ? 'local' : name.slice(0, colonIdx);
+	const iconKey = colonIdx === -1 ? name : name.slice(colonIdx + 1);
 
 	if (Object.keys(collections).length === 0) {
 		throw new Error(
@@ -363,21 +256,221 @@ export function resolveIcon(
 	}
 
 	const renderData = iconToSVG(iconData);
-	const symbolIdConfig = resolveSymbolIdConfig(config.symbolId);
+	const symbolIdConfig = resolveSymbolIdConfig(runtime.config.symbolId);
 	const symbolId = createNamedSymbolId(collection.prefix, iconKey, iconData, symbolIdConfig);
 	const body = rewriteInternalIds(renderData.body, symbolId);
 	const viewBox = String((renderData.attributes as Record<string, unknown>).viewBox ?? '');
 	const href = createSymbolHref(symbolId);
 
 	return {
-		attrs: createVariantAttrs(createSymbolAttrs(viewBox, resolvedWidth, resolvedHeight), runtime, variant),
-		inner: createIconInner(title, desc, body),
 		symbolId,
 		symbolBody: body,
 		symbolViewBox: viewBox,
 		staticSprite: false,
 		embedded: false,
 		href,
+	};
+}
+
+function resolveStaticImport(
+	icon: IconImport,
+	framework: string,
+	runtime: IconRuntime,
+	input: ResolveIconInput,
+): ResolvedIcon {
+	const symbolIdConfig = resolveSymbolIdConfig(runtime.config.symbolId);
+	const symbolId = createImportSymbolId(icon, symbolIdConfig);
+	const symbolBody = icon.symbolBody ?? rewriteInternalIds(icon.body, symbolId);
+	const symbolViewBox = icon.symbolViewBox;
+	if (!symbolViewBox) {
+		throw new Error(
+			`[icon-bridge/${framework}] Static entries require ?icon imports compiled by the Vite plugin. Import "${icon.symbolId ?? 'this icon'}" through the plugin or use the default entry.`,
+		);
+	}
+
+	const resolvedWidth = input.width ?? input.size;
+	const resolvedHeight = input.height ?? input.size;
+	const href = createSymbolHref(symbolId);
+	const contentHash = icon.contentHash ?? hashIconData(icon);
+	const dataIconValue =
+		framework === 'astro' ? `import:${truncateHash(contentHash, symbolIdConfig.hashLength)}` : 'icon-bridge:import';
+	const symbol: ResolvedIconSymbol = {
+		symbolId,
+		symbolBody,
+		symbolViewBox,
+		// Imported icons are not part of the generated sprite, so they still use
+		// runtime registration / SSR fallback even in a static mode.
+		staticSprite: false,
+		embedded: false,
+		href,
+	};
+
+	return {
+		...symbol,
+		attrs: createSymbolAttrs(symbolViewBox, resolvedWidth, resolvedHeight),
+		inner: createIconInner(input.title, input.desc, symbolBody),
+		symbols: [symbol],
+		spriteInner: createIconInner(input.title, input.desc, `<use href="${href}" />`),
+		dataAttr:
+			runtime.config.dataAttr === false
+				? undefined
+				: {
+						name: runtime.config.dataAttr ?? 'data-icon',
+						value: dataIconValue,
+					},
+	};
+}
+
+function resolveDynamicImport(
+	icon: IconImport,
+	framework: string,
+	runtime: IconRuntime,
+	input: ResolveIconInput,
+): ResolvedIcon {
+	const symbolIdConfig = resolveSymbolIdConfig(runtime.config.symbolId);
+	const symbolId = createImportSymbolId(icon, symbolIdConfig);
+
+	let body = icon.symbolBody;
+	let viewBox = icon.symbolViewBox;
+	if (!body || !viewBox) {
+		const renderData = iconToSVG(icon);
+		body ??= rewriteInternalIds(renderData.body, symbolId);
+		viewBox ??= String((renderData.attributes as Record<string, unknown>).viewBox ?? '');
+	}
+
+	const resolvedWidth = input.width ?? input.size;
+	const resolvedHeight = input.height ?? input.size;
+	const href = createSymbolHref(symbolId);
+	const contentHash = icon.contentHash ?? hashIconData(icon);
+	const dataIconValue =
+		framework === 'astro' ? `import:${truncateHash(contentHash, symbolIdConfig.hashLength)}` : 'icon-bridge:import';
+	const symbol: ResolvedIconSymbol = {
+		symbolId,
+		symbolBody: body,
+		symbolViewBox: viewBox,
+		staticSprite: false,
+		embedded: false,
+		href,
+	};
+
+	return {
+		...symbol,
+		attrs: createSymbolAttrs(viewBox, resolvedWidth, resolvedHeight),
+		inner: createIconInner(input.title, input.desc, body),
+		symbols: [symbol],
+		spriteInner: createIconInner(input.title, input.desc, `<use href="${href}" />`),
+		dataAttr:
+			runtime.config.dataAttr === false
+				? undefined
+				: {
+						name: runtime.config.dataAttr ?? 'data-icon',
+						value: dataIconValue,
+					},
+	};
+}
+
+export function resolveIcon(
+	input: ResolveIconInput,
+	framework: string,
+	runtime: IconRuntime = emptyRuntime(),
+): ResolvedIcon {
+	const { name, variant, value, icon, inline, size, width, height, title, desc } = input;
+	const config = runtime.config;
+	const isDev = (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true;
+
+	if (icon != null && name != null) {
+		throw new Error('[icon-bridge] Use either "name" or "icon", not both.');
+	}
+	if (icon == null && name == null) {
+		throw new Error('[icon-bridge] Either "name" or "icon" must be provided.');
+	}
+	if (icon != null && variant !== undefined) {
+		throw new Error('[icon-bridge] Use "variant" with "name", not with the "icon" prop.');
+	}
+	if (value !== undefined) {
+		if (icon != null) {
+			throw new Error('[icon-bridge] Use "value" with "name" and "variant", not with the "icon" prop.');
+		}
+		if (variant === undefined) {
+			throw new Error('[icon-bridge] Use "value" with "variant".');
+		}
+		if (inline) {
+			throw new Error('[icon-bridge] Use "value" with sprite rendering, not with the "inline" prop.');
+		}
+		if (typeof value !== 'number' || !Number.isFinite(value)) {
+			throw new Error('[icon-bridge] "value" must be a finite number.');
+		}
+	}
+	if (isDev) {
+		if (size != null && (width != null || height != null)) {
+			console.warn('[icon-bridge] Use either "size" or "width"/"height", not both. "width"/"height" takes priority.');
+		}
+	}
+
+	const requestedName = name as string | undefined;
+	let variantTargetName: string | undefined;
+	if (variant !== undefined) {
+		const mapping = config.variants?.[variant];
+		if (!mapping) {
+			const available = Object.keys(config.variants ?? {});
+			throw new Error(
+				`[icon-bridge/${framework}] Unknown icon variant "${variant}".${available.length > 0 ? ` Available variants: ${available.join(', ')}.` : ' No variants are configured.'}`,
+			);
+		}
+		const target = variantTarget(mapping, requestedName as string);
+		if (!target) {
+			const availableForIcon = Object.entries(config.variants ?? {})
+				.filter(([, candidate]) => variantTarget(candidate, requestedName as string) !== undefined)
+				.map(([name]) => name);
+			throw new Error(
+				`[icon-bridge/${framework}] Icon "${requestedName}" has no "${variant}" variant.${availableForIcon.length > 0 ? ` Available variants for this icon: ${availableForIcon.join(', ')}.` : ' No variants are configured for this icon.'}`,
+			);
+		}
+		variantTargetName = target;
+	}
+
+	if (icon != null) {
+		if (config.sprite.mode !== 'dynamic') {
+			return resolveStaticImport(icon, framework, runtime, input);
+		}
+		return resolveDynamicImport(icon, framework, runtime, input);
+	}
+
+	const normalizedValue = value === undefined ? undefined : Math.max(0, Math.min(1, value));
+	let layers: ResolvedIconSymbol[];
+	if (normalizedValue !== undefined) {
+		const baseLayer = resolveNamedLayer(requestedName as string, framework, runtime);
+		const variantLayer = resolveNamedLayer(variantTargetName as string, framework, runtime);
+		if (normalizedValue <= 0) {
+			layers = [baseLayer];
+		} else if (normalizedValue >= 1) {
+			layers = [variantLayer];
+		} else {
+			layers = [baseLayer, variantLayer];
+		}
+	} else {
+		layers = [resolveNamedLayer(variantTargetName ?? (requestedName as string), framework, runtime)];
+	}
+
+	const primary = layers[0]!;
+	const resolvedWidth = width ?? size;
+	const resolvedHeight = height ?? size;
+	const attrs = createVariantAttrs(
+		createSymbolAttrs(primary.symbolViewBox, resolvedWidth, resolvedHeight),
+		runtime,
+		variant,
+		normalizedValue,
+	);
+	const inlineContent =
+		primary.staticSprite && !primary.embedded ? `<use href="${primary.href}" />` : primary.symbolBody;
+
+	return {
+		attrs,
+		inner: createIconInner(title, desc, inlineContent),
+		...primary,
 		dataAttr: createDataAttr(runtime, requestedName as string),
+		symbols: dedupeSymbols(layers),
+		spriteInner: createIconInner(title, desc, createLayerMarkup(layers, normalizedValue)),
+		...(normalizedValue !== undefined ? { value: normalizedValue } : {}),
 	};
 }

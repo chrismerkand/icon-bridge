@@ -2,15 +2,15 @@
 import type { IconifyIcon } from "@iconify/types";
 import type { HTMLAttributes } from "astro/types";
 
-import { resolveIcon } from "./shared/render.js";
+import { needsRuntimeSymbol, resolveIcon } from "./shared/render.js";
 import { astroRuntime } from "./shared/astro-runtime.js";
 import { cache } from "./cache.js";
-import type { CacheEntry } from "./cache.js";
 import type { IconName, IconVariant } from "../typings/icon-name";
 
-type BaseProps = Omit<HTMLAttributes<"svg">, "name"> & {
+type BaseProps = Omit<HTMLAttributes<"svg">, "name" | "value"> & {
   inline?: boolean;
   variant?: IconVariant;
+  value?: number;
   title?: string;
   desc?: string;
   size?: number | string;
@@ -41,6 +41,7 @@ const {
   desc,
   inline = false,
   variant,
+  value,
   ...rest
 } = props;
 
@@ -62,27 +63,51 @@ if (
 }
 
 const resolved = resolveIcon(
-  { name: nameProp as string | undefined, variant, icon, size, width, height, title, desc },
+  {
+    name: nameProp as string | undefined,
+    variant,
+    value,
+    icon,
+    inline,
+    size,
+    width,
+    height,
+    title,
+    desc,
+  },
   "astro",
   astroRuntime,
 );
 
-const cacheKey = resolved.symbolId;
 const req = Astro.request;
 const map = cache.get(req) ?? new Map();
-const entry = map.get(cacheKey) ?? ({ count: 0, body: "", viewBox: "" }) as CacheEntry;
-const isFirstUse =
-  !inline &&
-  (!resolved.staticSprite || resolved.embedded) &&
-  entry.count === 0;
-entry.count++;
-map.set(cacheKey, entry);
-cache.set(req, map);
-
-if (isFirstUse) {
-  entry.body = resolved.symbolBody;
-  entry.viewBox = resolved.symbolViewBox;
+const fallbackSymbols: Array<{
+  symbolId: string;
+  symbolViewBox: string;
+  symbolBody: string;
+}> = [];
+if (!inline) {
+  for (const symbol of resolved.symbols) {
+    const entry = map.get(symbol.symbolId) ?? {
+      count: 0,
+      body: "",
+      viewBox: "",
+    };
+    const isFirstUse = needsRuntimeSymbol(symbol) && entry.count === 0;
+    entry.count++;
+    map.set(symbol.symbolId, entry);
+    if (isFirstUse) {
+      entry.body = symbol.symbolBody;
+      entry.viewBox = symbol.symbolViewBox;
+      fallbackSymbols.push({
+        symbolId: symbol.symbolId,
+        symbolViewBox: symbol.symbolViewBox,
+        symbolBody: symbol.symbolBody,
+      });
+    }
+  }
 }
+cache.set(req, map);
 
 const dataAttr = resolved.dataAttr
   ? { [resolved.dataAttr.name]: resolved.dataAttr.value }
@@ -90,15 +115,24 @@ const dataAttr = resolved.dataAttr
 ---
 
 <svg {...resolved.attrs} {...rest} {...dataAttr}>
-  {title && <title>{title}</title>}
-  {desc && <desc>{desc}</desc>}
   {
     inline ? (
-      <Fragment set:html={resolved.symbolBody} />
+      <Fragment>
+        {title && <title>{title}</title>}
+        {desc && <desc>{desc}</desc>}
+        <Fragment set:html={resolved.symbolBody} />
+      </Fragment>
     ) : (
       <Fragment>
-        {isFirstUse && <symbol id={resolved.symbolId} viewBox={resolved.symbolViewBox} data-icon-symbol set:html={resolved.symbolBody} />}
-        <use href={resolved.href} />
+        {fallbackSymbols.map((symbol) => (
+          <symbol
+            id={symbol.symbolId}
+            viewBox={symbol.symbolViewBox}
+            data-icon-symbol
+            set:html={symbol.symbolBody}
+          />
+        ))}
+        <Fragment set:html={resolved.spriteInner} />
       </Fragment>
     )
   }

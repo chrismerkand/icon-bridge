@@ -40,6 +40,7 @@ You can pass **`name`** or **`icon`**, plus standard SVG attributes (including A
 | `width` / `height` | `number \| string` | Explicit dimensions                                                            |
 | `inline`           | `boolean`          | When `true`, inlines the SVG without the sprite `<symbol>` path                |
 | `variant`          | `string`           | Named icon variant such as `fill`; resolves through the configured mapping     |
+| `value`            | `number`           | Partial fill from `0` to `1` for a variant; requires `variant`                 |
 
 ```ts
 interface Props extends HTMLAttributes<'svg'> {
@@ -47,6 +48,7 @@ interface Props extends HTMLAttributes<'svg'> {
 	icon?: IconImport;
 	inline?: boolean;
 	variant?: string;
+	value?: number;
 	title?: string;
 	desc?: string;
 	size?: number | string;
@@ -144,6 +146,25 @@ iconBridge({
 ```
 
 `variant` is only valid with `name`. Variant targets are auto-included in the sprite and generated icon types when their base icon is selected. The `data-icon` attribute remains the base name; `data-icon-variant="fill"` is added for variant instances.
+
+### Partial fill with `value`
+
+Combine `variant` with `value` from `0` to `1` to show a fractional fill:
+
+```tsx
+<Icon name="lucide:star" variant="fill" value={0.25} />
+<Icon name="lucide:star" variant="fill" value={0.5} />
+<Icon name="lucide:star" variant="fill" value={0.75} />
+<Icon name="lucide:star" variant="fill" value={1} />
+```
+
+- Values outside `0`–`1` are clamped.
+- `value` requires `variant` and `name`; it is not supported with `icon` or the `inline` prop.
+- `value <= 0` renders only the base icon. `value >= 1` renders only the variant target.
+- Fractional values render the base symbol plus the variant symbol clipped with `clip-path: inset(...)`.
+- `data-icon-value` is emitted alongside `data-icon-variant` (unless `dataAttr` is disabled).
+
+Partial fill works in `dynamic`, `inline`, and `embedded` sprite modes, and both symbols are included automatically. For clean clipping, the base and variant icons must share the same geometry and `viewBox`. Icon Bridge does not transform outline paths into filled paths; use a matching filled icon source.
 
 See [`variants`](/reference/configuration/#variants) for configuration details.
 

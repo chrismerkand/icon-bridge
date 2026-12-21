@@ -161,6 +161,7 @@ iconBridge({
 ```tsx
 <Icon name="lucide:star" />
 <Icon name="lucide:star" variant="fill" />
+<Icon name="lucide:star" variant="fill" value={0.5} />
 ```
 
 - **`variant`** must be used with `name`, not `icon`.
@@ -168,6 +169,8 @@ iconBridge({
 - Targets for unselected base icons are not loaded.
 - The target icon must exist in a configured source or installed Iconify pack; otherwise the build fails with a clear error.
 - `data-icon` stays the requested base name. When a variant is used, `${dataAttr}-variant` is also emitted, for example `data-icon-variant="fill"`.
+- **`value`** is a `0`–`1` partial-fill amount. It requires `variant` and `name`, is not supported with `icon` or the `inline` prop, and is clamped to `0`–`1`. When set, `${dataAttr}-value` is emitted, for example `data-icon-value="0.5"`.
+- Values `0 < value < 1` render the base symbol plus the variant symbol clipped with `clip-path: inset(...)`. The base and variant must share the same geometry and `viewBox` for clean alignment.
 - Variants do not transform outline paths. A `fill` variant must point to a real filled icon source or a local SVG.
 
 ### `svgoOptions`

@@ -4,7 +4,7 @@ import type { IconImport } from '../../typings/icon-import';
 import type { IconSpriteRuntime, IconSymbolIdOptions } from '../../typings/integration';
 
 import { resolveSymbolIdConfig } from '../../components/shared/ids';
-import { resolveIcon } from '../../components/shared/render';
+import { createSsrSymbols, needsRuntimeSymbol, resolveIcon } from '../../components/shared/render';
 import collections, { config } from '../__mocks__/virtual-icon-bridge';
 
 const runtime = { collections, config };
@@ -417,5 +417,192 @@ describe('resolveIcon — variants', () => {
 
 		expect(icon.dataAttr).toBeUndefined();
 		expect(icon.attrs['data-icon-variant']).toBeUndefined();
+	});
+});
+
+// ─── Partial fill values ──────────────────────────────────────────────────────
+
+describe('resolveIcon — partial fill value', () => {
+	const variants = {
+		fill: {
+			'test:star': 'test:star-filled',
+		},
+	};
+
+	const resolvePartial = (
+		input: any,
+		framework = 'react',
+		sprite?: IconSpriteRuntime,
+		configOverrides: Record<string, unknown> = {},
+	) =>
+		resolveIcon(input, framework, {
+			collections,
+			config: {
+				...config,
+				variants,
+				...(sprite ? { sprite } : {}),
+				...configOverrides,
+			},
+		});
+
+	it('renders base and clipped variant layers for fractional values', () => {
+		const icon = resolvePartial({ name: 'test:star', variant: 'fill', value: 0.25 });
+
+		expect(icon.value).toBe(0.25);
+		expect(icon.symbols.map((symbol) => symbol.symbolId)).toEqual(['icon:test:star', 'icon:test:star-filled']);
+		expect(icon.spriteInner).toContain('<use href="#icon:test:star" />');
+		expect(icon.spriteInner).toContain(
+			'<g style="clip-path: inset(0 75% 0 0)"><use href="#icon:test:star-filled" /></g>',
+		);
+		expect(icon.attrs['data-icon-variant']).toBe('fill');
+		expect(icon.attrs['data-icon-value']).toBe('0.25');
+		expect(icon.dataAttr).toEqual({ name: 'data-icon', value: 'test:star' });
+	});
+
+	it('formats half and three-quarter clip percentages', () => {
+		expect(resolvePartial({ name: 'test:star', variant: 'fill', value: 0.5 }).spriteInner).toContain(
+			'clip-path: inset(0 50% 0 0)',
+		);
+		expect(resolvePartial({ name: 'test:star', variant: 'fill', value: 0.75 }).spriteInner).toContain(
+			'clip-path: inset(0 25% 0 0)',
+		);
+	});
+
+	it('rounds fractional clip percentages', () => {
+		expect(resolvePartial({ name: 'test:star', variant: 'fill', value: 1 / 3 }).spriteInner).toContain(
+			'clip-path: inset(0 66.6667% 0 0)',
+		);
+	});
+
+	it('renders only the base icon at value 0', () => {
+		const icon = resolvePartial({ name: 'test:star', variant: 'fill', value: 0 });
+
+		expect(icon.symbols.map((symbol) => symbol.symbolId)).toEqual(['icon:test:star']);
+		expect(icon.symbolId).toBe('icon:test:star');
+		expect(icon.spriteInner).toBe('<use href="#icon:test:star" />');
+		expect(icon.attrs['data-icon-variant']).toBe('fill');
+		expect(icon.attrs['data-icon-value']).toBe('0');
+	});
+
+	it('renders only the variant icon at value 1', () => {
+		const icon = resolvePartial({ name: 'test:star', variant: 'fill', value: 1 });
+
+		expect(icon.symbols.map((symbol) => symbol.symbolId)).toEqual(['icon:test:star-filled']);
+		expect(icon.symbolId).toBe('icon:test:star-filled');
+		expect(icon.spriteInner).toBe('<use href="#icon:test:star-filled" />');
+		expect(icon.attrs['data-icon-variant']).toBe('fill');
+		expect(icon.attrs['data-icon-value']).toBe('1');
+	});
+
+	it('clamps out-of-range values', () => {
+		const low = resolvePartial({ name: 'test:star', variant: 'fill', value: -0.5 });
+		expect(low.value).toBe(0);
+		expect(low.attrs['data-icon-value']).toBe('0');
+		expect(low.symbols.map((symbol) => symbol.symbolId)).toEqual(['icon:test:star']);
+
+		const high = resolvePartial({ name: 'test:star', variant: 'fill', value: 2 });
+		expect(high.value).toBe(1);
+		expect(high.attrs['data-icon-value']).toBe('1');
+		expect(high.symbols.map((symbol) => symbol.symbolId)).toEqual(['icon:test:star-filled']);
+	});
+
+	it('includes title and desc in sprite markup', () => {
+		const icon = resolvePartial({ name: 'test:star', variant: 'fill', value: 0.5, title: 'Half', desc: 'Half star' });
+
+		expect(icon.spriteInner.indexOf('<title>Half</title>')).toBeLessThan(icon.spriteInner.indexOf('<use'));
+		expect(icon.spriteInner).toContain('<desc>Half star</desc>');
+	});
+
+	it('throws when value is provided without variant', () => {
+		expect(() => resolvePartial({ name: 'test:star', value: 0.5 })).toThrow(/Use "value" with "variant"/);
+	});
+
+	it('throws when value is combined with an icon import', () => {
+		expect(() => resolvePartial({ icon: SIMPLE_ICON, value: 0.5 })).toThrow(
+			/Use "value" with "name" and "variant", not with the "icon" prop/,
+		);
+		expect(() => resolvePartial({ icon: SIMPLE_ICON, variant: 'fill', value: 0.5 })).toThrow(
+			/Use "variant" with "name", not with the "icon" prop/,
+		);
+	});
+
+	it('throws when value is combined with the inline prop', () => {
+		expect(() => resolvePartial({ name: 'test:star', variant: 'fill', value: 0.5, inline: true })).toThrow(
+			/Use "value" with sprite rendering, not with the "inline" prop/,
+		);
+	});
+
+	it('throws when value is not a finite number', () => {
+		expect(() => resolvePartial({ name: 'test:star', variant: 'fill', value: Number.NaN })).toThrow(
+			/"value" must be a finite number/,
+		);
+		expect(() => resolvePartial({ name: 'test:star', variant: 'fill', value: Number.POSITIVE_INFINITY })).toThrow(
+			/"value" must be a finite number/,
+		);
+	});
+
+	it('omits variant and value data attributes when dataAttr is false', () => {
+		const icon = resolvePartial({ name: 'test:star', variant: 'fill', value: 0.5 }, 'react', undefined, {
+			dataAttr: false,
+		});
+
+		expect(icon.dataAttr).toBeUndefined();
+		expect(icon.attrs['data-icon-variant']).toBeUndefined();
+		expect(icon.attrs['data-icon-value']).toBeUndefined();
+	});
+
+	it('resolves both layers from static inline sprite metadata', () => {
+		const icon = resolvePartial({ name: 'test:star', variant: 'fill', value: 0.5 }, 'react', {
+			mode: 'inline',
+			symbols: {
+				'test:star': { id: 'icon:test:star', viewBox: '0 0 24 24' },
+				'test:star-filled': { id: 'icon:test:star-filled', viewBox: '0 0 24 24' },
+			},
+		});
+
+		expect(icon.symbols.map((symbol) => symbol.symbolId)).toEqual(['icon:test:star', 'icon:test:star-filled']);
+		expect(icon.symbols.every((symbol) => symbol.staticSprite)).toBe(true);
+		expect(icon.symbols.every((symbol) => !needsRuntimeSymbol(symbol))).toBe(true);
+		expect(createSsrSymbols(icon.symbols)).toBe('');
+		expect(icon.spriteInner).toContain('<use href="#icon:test:star" />');
+		expect(icon.spriteInner).toContain('<use href="#icon:test:star-filled" />');
+	});
+
+	it('resolves both layers from embedded sprite bodies', () => {
+		const icon = resolvePartial({ name: 'test:star', variant: 'fill', value: 0.5 }, 'react', {
+			mode: 'embedded',
+			symbols: {
+				'test:star': {
+					id: 'icon:test:star',
+					viewBox: '0 0 24 24',
+					body: '<path fill="none" />',
+				},
+				'test:star-filled': {
+					id: 'icon:test:star-filled',
+					viewBox: '0 0 24 24',
+					body: '<path fill="currentColor" />',
+				},
+			},
+		});
+
+		expect(icon.symbols.every((symbol) => symbol.embedded)).toBe(true);
+		expect(icon.symbols.every((symbol) => needsRuntimeSymbol(symbol))).toBe(true);
+		const ssr = createSsrSymbols(icon.symbols);
+		expect(ssr).toContain('<symbol id="icon:test:star"');
+		expect(ssr).toContain('<symbol id="icon:test:star-filled"');
+		expect(ssr).toContain('<path fill="currentColor" />');
+	});
+
+	it('deduplicates symbols when the variant target matches the base icon', () => {
+		const icon = resolveIcon({ name: 'test:star', variant: 'fill', value: 0.5 }, 'react', {
+			collections,
+			config: {
+				...config,
+				variants: { fill: { 'test:star': 'test:star' } },
+			},
+		});
+
+		expect(icon.symbols.map((symbol) => symbol.symbolId)).toEqual(['icon:test:star']);
+		expect(icon.spriteInner.match(/<use href="#icon:test:star" \/>/g)).toHaveLength(2);
 	});
 });

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed, inject } from 'vue';
+import { computed, inject, watchEffect } from 'vue';
 
 import type { IconImport } from '../../typings/icon-import';
 import type { IconName, IconVariant } from '../../typings/icon-name';
 import type { IconRuntime } from '../shared/runtime';
 
-import { resolveIcon, escapeHtml } from '../shared/render';
+import { createSsrSymbols, needsRuntimeSymbol, resolveIcon } from '../shared/render';
 import { emptyRuntime } from '../shared/runtime';
 import { registerSymbol } from '../shared/sprite-registry';
 import { iconRuntimeKey } from './context';
@@ -21,6 +21,7 @@ const props = withDefaults(
 		desc?: string;
 		inline?: boolean;
 		variant?: IconVariant;
+		value?: number;
 		runtime?: IconRuntime;
 	}>(),
 	{ inline: false },
@@ -35,7 +36,9 @@ const rendered = computed(() =>
 		{
 			name: props.name as string | undefined,
 			variant: props.variant,
+			value: props.value,
 			icon: props.icon,
+			inline: inline.value,
 			size: props.size,
 			width: props.width,
 			height: props.height,
@@ -47,22 +50,21 @@ const rendered = computed(() =>
 	),
 );
 
-if (!inline.value && (!rendered.value.staticSprite || rendered.value.embedded)) {
-	registerSymbol(rendered.value.symbolId, rendered.value.symbolBody, rendered.value.symbolViewBox);
-}
+watchEffect(() => {
+	if (inline.value) return;
+	const r = rendered.value;
+	for (const symbol of r.symbols) {
+		if (needsRuntimeSymbol(symbol)) {
+			registerSymbol(symbol.symbolId, symbol.symbolBody, symbol.symbolViewBox);
+		}
+	}
+});
 
 const isSSR = typeof document === 'undefined';
 
 const spriteHtml = computed(() => {
 	const r = rendered.value;
-	let html = '';
-	if (isSSR && (!r.staticSprite || r.embedded)) {
-		html += `<symbol id="${r.symbolId}" viewBox="${r.symbolViewBox}" data-icon-symbol>${r.symbolBody}</symbol>`;
-	}
-	if (props.title) html += `<title>${escapeHtml(props.title)}</title>`;
-	if (props.desc) html += `<desc>${escapeHtml(props.desc)}</desc>`;
-	html += `<use href="${r.href}" />`;
-	return html;
+	return (isSSR ? createSsrSymbols(r.symbols) : '') + r.spriteInner;
 });
 
 function mergeAttrs(

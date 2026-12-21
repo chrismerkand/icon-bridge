@@ -173,6 +173,7 @@ The `Icon` component accepts standard SVG/HTML attributes (including ARIA). Comm
 | `title` / `desc`   | Accessible name and description                                    |
 | `inline`           | When `true`, renders a full inline `<svg>` without the sprite path |
 | `variant`          | Named variant such as `fill`; resolves through configured mappings |
+| `value`            | Partial fill from `0` to `1` for a variant; requires `variant`     |
 
 See [`Icon.astro`](./components/Icon.astro) for the full implementation.
 
@@ -221,9 +222,12 @@ iconBridge({
 ```tsx
 <Icon name="lucide:star" />
 <Icon name="lucide:star" variant="fill" />
+<Icon name="lucide:star" variant="fill" value={0.5} />
 ```
 
 Variant targets are automatically included in the sprite and generated types when their base icon is selected. `variant` works with `name`, not `icon`. The `data-icon` attribute remains the base name, and `data-icon-variant` is added when a variant is used.
+
+Pass `value` from `0` to `1` to show a partial fill. `value` requires `variant` and `name`, is not supported with `icon` or the `inline` prop, and is clamped to `0`–`1`. `value <= 0` renders the base icon, `value >= 1` renders the variant, and fractional values layer the clipped variant over the base. `data-icon-value` is emitted when `value` is set. For clean clipping, the base and variant icons must share geometry and `viewBox`.
 
 ### Framework entries
 
@@ -572,11 +576,14 @@ iconBridge({
 ```tsx
 <Icon name="lucide:star" />
 <Icon name="lucide:star" variant="fill" />
+<Icon name="lucide:star" variant="fill" value={0.5} />
 ```
 
 - Targets are auto-included when their base icon is selected.
 - `variant` is only valid with `name`.
 - `data-icon` remains the base name; `data-icon-variant` is added for variant instances.
+- `value` (`0`–`1`, clamped) requires `variant` and `name`, and is not supported with `icon` or the `inline` prop.
+- Fractional `value` layers the clipped variant over the base symbol; `data-icon-value` is emitted. Base and variant icons must share geometry and `viewBox`.
 
 ### `svgoOptions`
 
