@@ -12,5 +12,6 @@ export const astroRuntime: IconRuntime = {
 		dataAttr: 'data-icon',
 		symbolId: resolveSymbolIdConfig(),
 		sprite: { mode: 'dynamic' },
+		variants: {},
 	},
 };

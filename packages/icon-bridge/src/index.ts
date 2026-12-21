@@ -18,6 +18,7 @@ export type {
 	IconSelectionMode,
 	IconSpriteMode,
 	IconSpriteRuntimeSymbol,
+	IconVariantMap,
 } from '../typings/integration.js';
 
 /** Icon data from `import icon from "./file.svg?icon"` for `<Icon icon={icon} />`. */

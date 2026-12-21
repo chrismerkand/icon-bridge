@@ -14,6 +14,7 @@ export function createRuntime(
 			dataAttr: config.dataAttr,
 			symbolId: config.symbolId,
 			sprite,
+			variants: config.variants,
 		},
 	};
 }

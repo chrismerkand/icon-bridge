@@ -12,6 +12,7 @@ export function serializeVirtualModule(collections: IconBridgeCollectionMap, con
 		dataAttr: config.dataAttr,
 		symbolId: config.symbolId,
 		sprite: config.sprite,
+		variants: config.variants ?? {},
 	});
 	return `export default ${collectionsJson};\nexport const config = ${configJson};\nexport const runtime = { collections: ${collectionsJson}, config: ${configJson} };`;
 }

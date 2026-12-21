@@ -8,9 +8,11 @@ import type {
 	IconSpriteMode,
 	IconSymbolIdConfig,
 	IconSelectionMode,
+	IconVariantMap,
 } from '../../typings/integration.js';
 
 import { normalizeRoot } from './fs.js';
+import { normalizeIconName } from './selection.js';
 import { resolveSymbolIdConfig } from './symbol-id.js';
 
 export const DEFAULT_ICON_DIR = 'src/icons';
@@ -30,6 +32,7 @@ export interface ResolvedIconConfig {
 	symbolId: IconSymbolIdConfig;
 	sprite: IconSpriteBuildConfig;
 	selection: IconSelectionMode;
+	variants: IconVariantMap;
 }
 
 export interface ResolveIconConfigContext {
@@ -93,6 +96,100 @@ function resolveIncludeConfig(include: IconBridgeOptions['include']): string[] {
 	}
 
 	return names;
+}
+
+function validateExactIconName(raw: string, label: string): string {
+	const entry = raw.trim();
+	if (!entry) {
+		throw new Error(`[icon-bridge] Invalid ${label} "". Expected an icon name.`);
+	}
+	if (entry.includes('*')) {
+		throw new Error(
+			`[icon-bridge] Invalid ${label} "${entry}". Variant names must be exact icon names, not wildcards.`,
+		);
+	}
+	const colon = entry.indexOf(':');
+	if (colon === -1) {
+		if (/\s/.test(entry)) {
+			throw new Error(`[icon-bridge] Invalid ${label} "${entry}". Icon names cannot contain whitespace.`);
+		}
+		return entry;
+	}
+	const prefix = entry.slice(0, colon);
+	const name = entry.slice(colon + 1);
+	if (!prefix || !name) {
+		throw new Error(`[icon-bridge] Invalid ${label} "${entry}". Expected "name" or "prefix:name".`);
+	}
+	if (prefix !== 'local') {
+		validateIconifyPrefixKey(prefix, `${label} prefix`);
+	}
+	if (/\s/.test(name) || name.includes(':')) {
+		throw new Error(
+			`[icon-bridge] Invalid ${label} "${entry}". Icon names cannot contain whitespace or additional colons.`,
+		);
+	}
+	return entry;
+}
+
+function resolveVariantsConfig(options: IconBridgeOptions['variants']): IconVariantMap {
+	if (options === undefined) return {};
+	if (options === null || typeof options !== 'object' || Array.isArray(options)) {
+		throw new Error('[icon-bridge] `variants` must be an object mapping variant names to icon mappings.');
+	}
+
+	const variants: IconVariantMap = {};
+	for (const [variant, mapping] of Object.entries(options)) {
+		if (!/^[A-Za-z0-9._-]+$/.test(variant)) {
+			throw new Error(`[icon-bridge] Invalid variant name "${variant}". Use letters, digits, ".", "_" or "-".`);
+		}
+		if (mapping === null || typeof mapping !== 'object' || Array.isArray(mapping)) {
+			throw new Error(`[icon-bridge] Variant "${variant}" must map base icon names to target icon names.`);
+		}
+		const resolved: Record<string, string> = {};
+		for (const [base, target] of Object.entries(mapping)) {
+			if (typeof target !== 'string') {
+				throw new Error(`[icon-bridge] Variant "${variant}" target for "${base}" must be a string.`);
+			}
+			const baseName = validateExactIconName(base, `variant "${variant}" base`);
+			const targetName = validateExactIconName(target, `variant "${variant}" target`);
+			resolved[baseName] = targetName;
+		}
+		variants[variant] = resolved;
+	}
+	return variants;
+}
+
+function expandIncludeWithVariants(include: string[], variants: IconVariantMap): string[] {
+	const mappings = Object.values(variants);
+	if (mappings.length === 0) return include;
+
+	const seen = new Set<string>();
+	for (const entry of include) {
+		const normalized = normalizeIconName(entry);
+		if (normalized) seen.add(`${normalized.prefix}:${normalized.name}`);
+	}
+	const expanded = [...include];
+
+	for (const mapping of mappings) {
+		for (const [base, target] of Object.entries(mapping)) {
+			const baseName = normalizeIconName(base);
+			const targetName = normalizeIconName(target);
+			if (!baseName || !targetName) continue;
+			const baseSelected = include.some((entry) => {
+				const normalized = normalizeIconName(entry);
+				if (!normalized) return false;
+				if (normalized.wildcard) return normalized.prefix === baseName.prefix;
+				return normalized.prefix === baseName.prefix && normalized.name === baseName.name;
+			});
+			if (!baseSelected) continue;
+			const targetKey = `${targetName.prefix}:${targetName.name}`;
+			if (seen.has(targetKey)) continue;
+			seen.add(targetKey);
+			expanded.push(target);
+		}
+	}
+
+	return expanded;
 }
 
 function resolveSelectionConfig(
@@ -228,17 +325,21 @@ export function resolveIconConfig(options: IconBridgeOptions, context: ResolveIc
 
 	const watchRoots = [...localRoots, ...Object.values(namedDirs)];
 
+	const variants = resolveVariantsConfig(options.variants);
+	const include = expandIncludeWithVariants(resolveIncludeConfig(options.include), variants);
+
 	return {
 		root,
 		localRoots,
 		namedDirs,
 		watchRoots,
 		localIsDefault,
-		include: resolveIncludeConfig(options.include),
+		include,
 		svgoOptions: options.svgoOptions,
 		dataAttr: options.dataAttr ?? 'data-icon',
 		symbolId: resolveSymbolIdConfig(options.symbolId),
 		sprite: resolveSpriteConfig(options.sprite),
 		selection: resolveSelectionConfig(options.selection, context.defaultSelectionMode),
+		variants,
 	};
 }

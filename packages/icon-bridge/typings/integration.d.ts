@@ -93,6 +93,15 @@ export type IconSource =
 			prefix?: string;
 	  };
 
+/**
+ * Map of icon variants. Outer keys are variant names (for example `fill`);
+ * inner maps resolve a base icon name to another icon name.
+ *
+ * @example
+ * { fill: { "lucide:star": "lucide-extended:star-filled" } }
+ */
+export type IconVariantMap = Record<string, Record<string, string>>;
+
 export type IconBridgeOptions = {
 	/**
 	 * Icon names to include. Bare names map to the `local` set; prefixed names
@@ -129,6 +138,12 @@ export type IconBridgeOptions = {
 	/** Choose how icons reach the browser. */
 	sprite?: IconSpriteOptions;
 	/**
+	 * Named icon variants. Each variant maps a base icon name to a target icon
+	 * name, for example `{ fill: { "lucide:star": "lucide-extended:star-filled" } }`.
+	 * Targets are automatically included when their base icon is selected.
+	 */
+	variants?: IconVariantMap;
+	/**
 	 * How `include` is applied. `"listed"` keeps only the names in `include`;
 	 * `"all"` loads every configured icon and ignores `include`.
 	 *
@@ -144,6 +159,7 @@ export type IconBridgeConfig = {
 	dataAttr: string | false;
 	symbolId: IconSymbolIdConfig;
 	sprite: IconSpriteRuntime;
+	variants?: IconVariantMap;
 };
 
 export type IconCollection = IconifyJSON;

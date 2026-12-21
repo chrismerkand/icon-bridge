@@ -7,7 +7,7 @@ import { directoryExists } from './fs.js';
 import { collectionsHash } from './hash.js';
 import loadIconifyCollections from './loaders/loadIconifyCollections.js';
 import { loadLocalCollectionFromDir, loadMergedLocalSources } from './loaders/loadLocalCollection.js';
-import { createSelection, filterCollections, type IconSelection } from './selection.js';
+import { createSelection, filterCollections, normalizeIconName, type IconSelection } from './selection.js';
 
 export interface LoadedIconCollections {
 	collections: IconBridgeCollectionMap;
@@ -22,6 +22,27 @@ const defaultLogger: IconBridgeLogger = {
 	warn: (message) => console.warn(message),
 	error: (message) => console.error(message),
 };
+
+function hasLoadedIcon(collections: IconBridgeCollectionMap, name: string): boolean {
+	const normalized = normalizeIconName(name);
+	if (!normalized) return false;
+	const collection = collections[normalized.prefix];
+	return Boolean(collection?.icons?.[normalized.name] || collection?.aliases?.[normalized.name]);
+}
+
+function validateVariantTargets(collections: IconBridgeCollectionMap, variants: ResolvedIconConfig['variants']): void {
+	for (const [variant, mapping] of Object.entries(variants)) {
+		for (const [base, target] of Object.entries(mapping)) {
+			if (!hasLoadedIcon(collections, base)) continue;
+			if (hasLoadedIcon(collections, target)) continue;
+			const normalized = normalizeIconName(target);
+			const prefix = normalized?.prefix ?? target;
+			throw new Error(
+				`[icon-bridge] Variant "${variant}" for "${base}" targets "${target}", which was not loaded. Install the icon set or add a local source for prefix "${prefix}".`,
+			);
+		}
+	}
+}
 
 function countIcons(collections: IconBridgeCollectionMap): number {
 	return Object.values(collections).reduce(
@@ -114,6 +135,7 @@ export async function loadCollections(
 	}
 
 	const finalCollections = treeShake ? filterCollections(collections, resolvedSelection) : collections;
+	validateVariantTargets(finalCollections, config.variants);
 
 	const wantsLocal =
 		resolvedSelection.wildcards.has('local') || [...resolvedSelection.names].some((name) => name.startsWith('local:'));

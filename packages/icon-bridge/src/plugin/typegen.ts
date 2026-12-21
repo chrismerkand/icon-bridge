@@ -14,11 +14,12 @@ export async function generateIconTypeDefinitions(
 	defaultPack = 'local',
 	virtualModuleId = 'virtual:icon-bridge',
 	typesFile = '.icon-bridge/icon.d.ts',
+	variantNames: string[] = [],
 ): Promise<void> {
 	const typeFile = new URL(typesFile, rootDir);
 	await ensureDir(new URL('./', typeFile));
 	const oldHash = await tryGetHash(typeFile);
-	const currentHash = collectionsHash(collections);
+	const currentHash = collectionsHash(collections, variantNames);
 	if (currentHash === oldHash) {
 		return;
 	}
@@ -35,6 +36,14 @@ export async function generateIconTypeDefinitions(
 					.flat(1)
 					.join('')
 			: '';
+	const variantEntries =
+		variantNames.length > 0
+			? variantNames
+					.slice()
+					.sort()
+					.map((variant) => `\n\t\t\t"${variant}": true;`)
+					.join('')
+			: '';
 
 	await writeFile(
 		typeFile,
@@ -45,6 +54,8 @@ declare global {
 \tnamespace IconBridge {
 \t\tinterface GeneratedIconNames {${iconNames}
 \t\t}
+\t\tinterface GeneratedIconVariants {${variantEntries}
+\t\t}
 \t}
 }
 
@@ -52,6 +63,9 @@ declare module '${virtualModuleId}' {
 \texport type Icon = keyof IconBridge.GeneratedIconNames extends never
 \t\t? string
 \t\t: keyof IconBridge.GeneratedIconNames;
+\texport type IconVariant = keyof IconBridge.GeneratedIconVariants extends never
+\t\t? string
+\t\t: keyof IconBridge.GeneratedIconVariants;
 \texport const config: import("icon-bridge/runtime").IconBridgeConfig;
 \texport const runtime: import("icon-bridge/runtime").IconRuntime;
 }`,

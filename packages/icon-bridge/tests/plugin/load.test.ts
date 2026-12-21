@@ -218,3 +218,52 @@ describe('createPlugin — sprite modes', () => {
 		expect(config.sprite).not.toHaveProperty('ids');
 	});
 });
+
+describe('createPlugin — icon variants', () => {
+	function runtimeConfig(result: string) {
+		const match = result.match(/export const config = (\{.*?\});\nexport const runtime = /s);
+		expect(match).not.toBeNull();
+		return JSON.parse(match![1]!);
+	}
+
+	it('serializes variant mappings and auto-includes targets', async () => {
+		const plugin = makePlugin({
+			sources: 'icons',
+			include: ['simple'],
+			variants: { fill: { simple: 'monochrome' } },
+		});
+		const load = plugin.load as (this: unknown, id: string) => Promise<string>;
+
+		const result = await load.call(plugin, RESOLVED_VIRTUAL_ID);
+		const config = runtimeConfig(result);
+
+		expect(config.variants).toEqual({ fill: { simple: 'monochrome' } });
+		expect(result).toContain('monochrome');
+	});
+
+	it('fails when a selected base variant target is not loaded', async () => {
+		const plugin = makePlugin({
+			sources: 'icons',
+			include: ['simple'],
+			variants: { fill: { simple: 'missing' } },
+		});
+		const load = plugin.load as (this: unknown, id: string) => Promise<string>;
+
+		await expect(load.call(plugin, RESOLVED_VIRTUAL_ID)).rejects.toThrow(/targets "missing".*not loaded/);
+	});
+
+	it('includes both base and variant target symbols in the inline sprite', async () => {
+		const plugin = makePlugin({
+			sources: 'icons',
+			include: ['simple'],
+			variants: { fill: { simple: 'monochrome' } },
+			sprite: { mode: 'inline' },
+		});
+		const hook = plugin.transformIndexHtml as any;
+
+		const result = await hook.handler.call(plugin, '<!doctype html><html><body></body></html>');
+
+		expect(result).toContain('icon:local:simple');
+		expect(result).toContain('icon:local:monochrome');
+	});
+});

@@ -85,6 +85,7 @@ export function createPlugin(opts: IconBridgeOptions, ctx: PluginContext): Plugi
 			'local',
 			virtualModuleId,
 			typesFile,
+			Object.keys(config.variants),
 		);
 
 		return loaded;
@@ -171,6 +172,7 @@ export function createPlugin(opts: IconBridgeOptions, ctx: PluginContext): Plugi
 						dataAttr: config.dataAttr,
 						symbolId: config.symbolId,
 						sprite,
+						variants: config.variants,
 					});
 				} catch (ex) {
 					const message = ex instanceof Error ? ex.message : String(ex);

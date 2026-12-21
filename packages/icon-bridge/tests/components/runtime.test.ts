@@ -58,3 +58,21 @@ describe('icon runtime', () => {
 		expect(merged.config.sprite).toEqual({ mode: 'embedded' });
 	});
 });
+
+describe('icon runtime — variants', () => {
+	it('merges variants per variant name and icon', () => {
+		const defaults = emptyRuntime();
+		defaults.config.variants = { fill: { 'lucide:star': 'talon:star-filled' } };
+		const override = emptyRuntime();
+		override.config.variants = { fill: { 'lucide:heart': 'talon:heart-filled' } };
+
+		const merged = mergeRuntimes(defaults, override);
+
+		expect(merged.config.variants).toEqual({
+			fill: {
+				'lucide:star': 'talon:star-filled',
+				'lucide:heart': 'talon:heart-filled',
+			},
+		});
+	});
+});

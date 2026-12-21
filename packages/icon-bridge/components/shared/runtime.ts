@@ -1,4 +1,4 @@
-import type { IconBridgeCollectionMap, IconBridgeConfig, IconRuntime } from '../../typings/integration';
+import type { IconBridgeCollectionMap, IconBridgeConfig, IconRuntime, IconVariantMap } from '../../typings/integration';
 
 import { resolveSymbolIdConfig } from './ids';
 
@@ -13,8 +13,24 @@ export function emptyRuntime(): IconRuntime {
 			dataAttr: DEFAULT_DATA_ATTR,
 			symbolId: resolveSymbolIdConfig(),
 			sprite: { mode: 'dynamic' },
+			variants: {},
 		},
 	};
+}
+
+function mergeVariants(
+	defaults: IconVariantMap | undefined,
+	override: IconVariantMap | undefined,
+): IconVariantMap | undefined {
+	if (!defaults && !override) return undefined;
+	const merged: IconVariantMap = {};
+	for (const [variant, mapping] of Object.entries(defaults ?? {})) {
+		merged[variant] = { ...mapping };
+	}
+	for (const [variant, mapping] of Object.entries(override ?? {})) {
+		merged[variant] = { ...(merged[variant] ?? {}), ...mapping };
+	}
+	return merged;
 }
 
 /**
@@ -48,6 +64,7 @@ export function mergeRuntimes(defaults: IconRuntime, override: IconRuntime | und
 		};
 	}
 
+	const variants = mergeVariants(defaults.config.variants, override.config.variants);
 	const config: IconBridgeConfig = {
 		...defaults.config,
 		...override.config,
@@ -59,6 +76,7 @@ export function mergeRuntimes(defaults: IconRuntime, override: IconRuntime | und
 			...defaults.config.sprite,
 			...(override.config.sprite ?? {}),
 		},
+		...(variants ? { variants } : {}),
 	};
 
 	return { collections, config };
