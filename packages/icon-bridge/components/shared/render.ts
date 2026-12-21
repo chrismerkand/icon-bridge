@@ -18,6 +18,7 @@ export type { IconImport };
 
 export interface ResolveIconInput {
 	name?: string;
+	variant?: string;
 	icon?: IconImport;
 	size?: number | string;
 	width?: number | string;
@@ -110,6 +111,30 @@ function createSymbolHref(symbolId: string): string {
 	return `#${symbolId}`;
 }
 
+function canonicalIconName(name: string): string {
+	const colon = name.indexOf(':');
+	return colon === -1 ? `local:${name}` : `${name.slice(0, colon)}:${name.slice(colon + 1)}`;
+}
+
+function variantTarget(mapping: Record<string, string>, name: string): string | undefined {
+	if (Object.prototype.hasOwnProperty.call(mapping, name)) return mapping[name];
+	const key = canonicalIconName(name);
+	for (const [base, target] of Object.entries(mapping)) {
+		if (canonicalIconName(base) === key) return target;
+	}
+	return undefined;
+}
+
+function createVariantAttrs(
+	attrs: Record<string, string>,
+	runtime: IconRuntime,
+	variant: string | undefined,
+): Record<string, string> {
+	if (variant === undefined || runtime.config.dataAttr === false) return attrs;
+	attrs[`${runtime.config.dataAttr ?? 'data-icon'}-variant`] = variant;
+	return attrs;
+}
+
 function staticSymbol(name: string, runtime: IconRuntime, framework: string) {
 	const colon = name.indexOf(':');
 	const setName = colon === -1 ? 'local' : name.slice(0, colon);
@@ -176,6 +201,8 @@ function resolveStaticName(
 	framework: string,
 	runtime: IconRuntime,
 	input: ResolveIconInput,
+	requestedName: string,
+	variant: string | undefined,
 ): ResolvedIcon {
 	const symbol = staticSymbol(name, runtime, framework);
 	const embedded = runtime.config.sprite.mode === 'embedded';
@@ -190,7 +217,7 @@ function resolveStaticName(
 	const resolvedHeight = input.height ?? input.size;
 	const href = createSymbolHref(symbol.id);
 	return {
-		attrs: createSymbolAttrs(symbol.viewBox, resolvedWidth, resolvedHeight),
+		attrs: createVariantAttrs(createSymbolAttrs(symbol.viewBox, resolvedWidth, resolvedHeight), runtime, variant),
 		inner: createIconInner(input.title, input.desc, embedded ? symbolBody : `<use href="${href}" />`),
 		symbolId: symbol.id,
 		symbolBody,
@@ -198,7 +225,7 @@ function resolveStaticName(
 		staticSprite: true,
 		embedded,
 		href,
-		dataAttr: createDataAttr(runtime, name),
+		dataAttr: createDataAttr(runtime, requestedName),
 	};
 }
 
@@ -250,7 +277,7 @@ export function resolveIcon(
 	framework: string,
 	runtime: IconRuntime = emptyRuntime(),
 ): ResolvedIcon {
-	const { name, icon, size, width, height, title, desc } = input;
+	const { name, variant, icon, size, width, height, title, desc } = input;
 	const collections = runtime.collections;
 	const config = runtime.config;
 	const isDev = (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true;
@@ -261,17 +288,42 @@ export function resolveIcon(
 	if (icon == null && name == null) {
 		throw new Error('[icon-bridge] Either "name" or "icon" must be provided.');
 	}
+	if (icon != null && variant !== undefined) {
+		throw new Error('[icon-bridge] Use "variant" with "name", not with the "icon" prop.');
+	}
 	if (isDev) {
 		if (size != null && (width != null || height != null)) {
 			console.warn('[icon-bridge] Use either "size" or "width"/"height", not both. "width"/"height" takes priority.');
 		}
 	}
 
+	const requestedName = name as string | undefined;
+	let effectiveName = requestedName;
+	if (variant !== undefined) {
+		const mapping = config.variants?.[variant];
+		if (!mapping) {
+			const available = Object.keys(config.variants ?? {});
+			throw new Error(
+				`[icon-bridge/${framework}] Unknown icon variant "${variant}".${available.length > 0 ? ` Available variants: ${available.join(', ')}.` : ' No variants are configured.'}`,
+			);
+		}
+		const target = variantTarget(mapping, requestedName as string);
+		if (!target) {
+			const availableForIcon = Object.entries(config.variants ?? {})
+				.filter(([, candidate]) => variantTarget(candidate, requestedName as string) !== undefined)
+				.map(([name]) => name);
+			throw new Error(
+				`[icon-bridge/${framework}] Icon "${requestedName}" has no "${variant}" variant.${availableForIcon.length > 0 ? ` Available variants for this icon: ${availableForIcon.join(', ')}.` : ' No variants are configured for this icon.'}`,
+			);
+		}
+		effectiveName = target;
+	}
+
 	if (config.sprite.mode !== 'dynamic') {
 		if (icon != null) {
 			return resolveStaticImport(icon, framework, runtime, input);
 		}
-		return resolveStaticName(name as string, framework, runtime, input);
+		return resolveStaticName(effectiveName as string, framework, runtime, input, requestedName as string, variant);
 	}
 
 	if (icon != null) {
@@ -280,7 +332,7 @@ export function resolveIcon(
 
 	const resolvedWidth = width ?? size;
 	const resolvedHeight = height ?? size;
-	const iconName = name as string;
+	const iconName = effectiveName as string;
 	const colonIdx = iconName.indexOf(':');
 	const setName = colonIdx === -1 ? 'local' : iconName.slice(0, colonIdx);
 	const iconKey = colonIdx === -1 ? iconName : iconName.slice(colonIdx + 1);
@@ -318,7 +370,7 @@ export function resolveIcon(
 	const href = createSymbolHref(symbolId);
 
 	return {
-		attrs: createSymbolAttrs(viewBox, resolvedWidth, resolvedHeight),
+		attrs: createVariantAttrs(createSymbolAttrs(viewBox, resolvedWidth, resolvedHeight), runtime, variant),
 		inner: createIconInner(title, desc, body),
 		symbolId,
 		symbolBody: body,
@@ -326,6 +378,6 @@ export function resolveIcon(
 		staticSprite: false,
 		embedded: false,
 		href,
-		dataAttr: createDataAttr(runtime, iconName),
+		dataAttr: createDataAttr(runtime, requestedName as string),
 	};
 }

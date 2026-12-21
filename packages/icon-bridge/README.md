@@ -172,6 +172,7 @@ The `Icon` component accepts standard SVG/HTML attributes (including ARIA). Comm
 | `width` / `height` | Explicit dimensions                                                |
 | `title` / `desc`   | Accessible name and description                                    |
 | `inline`           | When `true`, renders a full inline `<svg>` without the sprite path |
+| `variant`          | Named variant such as `fill`; resolves through configured mappings |
 
 See [`Icon.astro`](./components/Icon.astro) for the full implementation.
 
@@ -200,6 +201,29 @@ import { Icon } from "icon-bridge/astro";
 ```
 
 The `class` / `className` props work with Tailwind, UnoCSS, or plain CSS. See the [CSS & styling guide](https://chrismerkand.github.io/icon-bridge/guides/styling/) for UnoCSS setup and sprite styling notes.
+
+### Variants
+
+Configure named icon variants and select them with `variant`:
+
+```ts
+iconBridge({
+	include: ['lucide:star', 'lucide:heart'],
+	variants: {
+		fill: {
+			'lucide:star': 'lucide-extended:star-filled',
+			'lucide:heart': 'lucide-extended:heart-filled',
+		},
+	},
+});
+```
+
+```tsx
+<Icon name="lucide:star" />
+<Icon name="lucide:star" variant="fill" />
+```
+
+Variant targets are automatically included in the sprite and generated types when their base icon is selected. `variant` works with `name`, not `icon`. The `data-icon` attribute remains the base name, and `data-icon-variant` is added when a variant is used.
 
 ### Framework entries
 
@@ -528,6 +552,31 @@ iconBridge({
 
 - **`mode`** — `"dynamic"` keeps icon collections and symbol registration in the client runtime. `"inline"` generates the sprite at build time, ships no icon data, and injects it into the Vite HTML document. `"embedded"` keeps precompiled symbol bodies in the client runtime and registers them on first use, for component libraries without an HTML document.
 - Inline mode requires an HTML entry and is intended for apps. Embedded mode is intended for libraries. Dynamic mode is the fallback for runtime/provider icons and `?icon` imports.
+
+### `variants`
+
+Map named variants to target icons:
+
+```js
+iconBridge({
+	include: ['lucide:star', 'lucide:heart'],
+	variants: {
+		fill: {
+			'lucide:star': 'lucide-extended:star-filled',
+			'lucide:heart': 'lucide-extended:heart-filled',
+		},
+	},
+});
+```
+
+```tsx
+<Icon name="lucide:star" />
+<Icon name="lucide:star" variant="fill" />
+```
+
+- Targets are auto-included when their base icon is selected.
+- `variant` is only valid with `name`.
+- `data-icon` remains the base name; `data-icon-variant` is added for variant instances.
 
 ### `svgoOptions`
 

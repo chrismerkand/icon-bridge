@@ -140,6 +140,36 @@ Reference named icons with their prefix:
 
 ---
 
+### `variants`
+
+**Type:** `Record<string, Record<string, string>>`
+
+Maps a named variant to a base-icon-to-target-icon mapping:
+
+```js
+iconBridge({
+	include: ['lucide:star', 'lucide:heart'],
+	variants: {
+		fill: {
+			'lucide:star': 'lucide-extended:star-filled',
+			'lucide:heart': 'lucide-extended:heart-filled',
+		},
+	},
+});
+```
+
+```tsx
+<Icon name="lucide:star" />
+<Icon name="lucide:star" variant="fill" />
+```
+
+- **`variant`** must be used with `name`, not `icon`.
+- Variant targets are automatically included in the generated sprite and type definitions when their base icon is selected by `include`.
+- Targets for unselected base icons are not loaded.
+- The target icon must exist in a configured source or installed Iconify pack; otherwise the build fails with a clear error.
+- `data-icon` stays the requested base name. When a variant is used, `${dataAttr}-variant` is also emitted, for example `data-icon-variant="fill"`.
+- Variants do not transform outline paths. A `fill` variant must point to a real filled icon source or a local SVG.
+
 ### `svgoOptions`
 
 **Type:** [`Config`](https://github.com/svg/svgo/blob/main/lib/svgo.d.ts) (SVGO config object)  

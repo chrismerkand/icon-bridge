@@ -42,3 +42,19 @@ describe('node runtime API', () => {
 		expect(runtime.config.sprite.symbols?.['local:simple']?.body).toContain('<path');
 	});
 });
+
+describe('node runtime API — variants', () => {
+	it('includes variant mappings and auto-included target symbols', async () => {
+		const runtime = await loadIconRuntime({
+			root: FIXTURES_ROOT,
+			sources: ['icons'],
+			include: ['simple'],
+			variants: { fill: { simple: 'monochrome' } },
+			sprite: { mode: 'embedded' },
+		});
+
+		expect(runtime.config.variants).toEqual({ fill: { simple: 'monochrome' } });
+		expect(runtime.config.sprite.symbols?.['local:simple']).toBeDefined();
+		expect(runtime.config.sprite.symbols?.['local:monochrome']).toBeDefined();
+	});
+});

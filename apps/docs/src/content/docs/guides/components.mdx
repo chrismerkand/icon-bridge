@@ -39,12 +39,14 @@ You can pass **`name`** or **`icon`**, plus standard SVG attributes (including A
 | `size`             | `number \| string` | Shorthand for `width` and `height`                                             |
 | `width` / `height` | `number \| string` | Explicit dimensions                                                            |
 | `inline`           | `boolean`          | When `true`, inlines the SVG without the sprite `<symbol>` path                |
+| `variant`          | `string`           | Named icon variant such as `fill`; resolves through the configured mapping     |
 
 ```ts
 interface Props extends HTMLAttributes<'svg'> {
 	name?: string;
 	icon?: IconImport;
 	inline?: boolean;
+	variant?: string;
 	title?: string;
 	desc?: string;
 	size?: number | string;
@@ -119,6 +121,31 @@ import mark from "../assets/mark.svg?icon";
 
 <Icon icon={mark} title="Mark" />
 ```
+
+### Variants
+
+Use a configured variant to switch to a different icon source without changing the base name:
+
+```ts
+iconBridge({
+	include: ['lucide:star', 'lucide:heart'],
+	variants: {
+		fill: {
+			'lucide:star': 'lucide-extended:star-filled',
+			'lucide:heart': 'lucide-extended:heart-filled',
+		},
+	},
+});
+```
+
+```tsx
+<Icon name="lucide:star" />
+<Icon name="lucide:star" variant="fill" />
+```
+
+`variant` is only valid with `name`. Variant targets are auto-included in the sprite and generated icon types when their base icon is selected. The `data-icon` attribute remains the base name; `data-icon-variant="fill"` is added for variant instances.
+
+See [`variants`](/reference/configuration/#variants) for configuration details.
 
 ## Passing Astro icons into framework components
 

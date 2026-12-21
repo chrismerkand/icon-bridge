@@ -70,6 +70,7 @@ export async function loadIconRuntime(options: LoadIconRuntimeOptions = {}): Pro
 			dataAttr: config.dataAttr,
 			symbolId: config.symbolId,
 			sprite: { mode, symbols },
+			variants: config.variants,
 		},
 	};
 }

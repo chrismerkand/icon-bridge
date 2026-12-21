@@ -41,6 +41,26 @@ describe('generated icon types', () => {
 		expect(contents).toContain('export const runtime: import("icon-bridge/runtime").IconRuntime;');
 	});
 
+	it('generates variant names and auto-included target icon names', async () => {
+		const plugin = createPlugin(
+			{
+				sources: 'icons',
+				include: ['simple'],
+				variants: { fill: { simple: 'monochrome' } },
+			},
+			{ root: FIXTURES_ROOT, logger, typesFile: TYPES_FILE },
+		);
+
+		await (plugin.load as Function).call(plugin, '\0virtual:icon-bridge');
+
+		const contents = await readFile(TYPES_PATH, 'utf8');
+
+		expect(contents).toContain('interface GeneratedIconVariants');
+		expect(contents).toContain('"fill": true;');
+		expect(contents).toContain('"monochrome": true;');
+		expect(contents).toContain('export type IconVariant = keyof IconBridge.GeneratedIconVariants extends never');
+	});
+
 	it('keeps the string fallback when no collections exist', async () => {
 		const plugin = createPlugin({ selection: 'all' }, { root: FIXTURES_ROOT, logger, typesFile: TYPES_FILE });
 

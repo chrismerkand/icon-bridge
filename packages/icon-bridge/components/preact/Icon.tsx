@@ -3,7 +3,7 @@
 import type { JSX } from 'preact';
 
 import type { IconImport } from '../../typings/icon-import';
-import type { IconName } from '../../typings/icon-name';
+import type { IconName, IconVariant } from '../../typings/icon-name';
 import type { IconRuntime } from '../shared/runtime';
 
 import { resolveIcon, escapeHtml } from '../shared/render';
@@ -15,6 +15,7 @@ type BaseProps = Omit<JSX.IntrinsicElements['svg'], 'name'> & {
 	title?: string;
 	desc?: string;
 	inline?: boolean;
+	variant?: IconVariant;
 };
 
 export type IconProps =
@@ -26,10 +27,11 @@ type BaseWithRuntime = IconProps & {
 };
 
 export default function IconBase(props: BaseWithRuntime) {
-	const { name, icon, size, width, height, title, desc, inline, runtime = emptyRuntime(), ...rest } = props;
+	const { name, icon, size, width, height, title, desc, inline, variant, runtime = emptyRuntime(), ...rest } = props;
 	const { attrs, inner, symbolId, symbolBody, symbolViewBox, staticSprite, embedded, href, dataAttr } = resolveIcon(
 		{
 			name: name as string | undefined,
+			variant,
 			icon,
 			size,
 			width: width as number | string | undefined,

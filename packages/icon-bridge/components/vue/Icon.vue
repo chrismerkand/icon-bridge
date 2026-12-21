@@ -2,7 +2,7 @@
 import { computed, inject } from 'vue';
 
 import type { IconImport } from '../../typings/icon-import';
-import type { IconName } from '../../typings/icon-name';
+import type { IconName, IconVariant } from '../../typings/icon-name';
 import type { IconRuntime } from '../shared/runtime';
 
 import { resolveIcon, escapeHtml } from '../shared/render';
@@ -20,6 +20,7 @@ const props = withDefaults(
 		title?: string;
 		desc?: string;
 		inline?: boolean;
+		variant?: IconVariant;
 		runtime?: IconRuntime;
 	}>(),
 	{ inline: false },
@@ -33,6 +34,7 @@ const rendered = computed(() =>
 	resolveIcon(
 		{
 			name: props.name as string | undefined,
+			variant: props.variant,
 			icon: props.icon,
 			size: props.size,
 			width: props.width,

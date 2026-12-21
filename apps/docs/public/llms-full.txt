@@ -512,6 +512,31 @@ iconBridge({
 })
 ```
 
+### `variants`
+
+- **Type:** `Record<string, Record<string, string>>`
+
+Map named variants to target icons:
+
+```js
+iconBridge({
+  include: ["lucide:star", "lucide:heart"],
+  variants: {
+    fill: {
+      "lucide:star": "lucide-extended:star-filled",
+      "lucide:heart": "lucide-extended:heart-filled",
+    },
+  },
+})
+```
+
+```tsx
+<Icon name="lucide:star" />
+<Icon name="lucide:star" variant="fill" />
+```
+
+Variant targets are automatically included in the sprite and generated types when their base icon is selected. `variant` is only valid with `name`. `data-icon` remains the base name; `data-icon-variant` is emitted for variant instances. The target icon must exist in a configured source or installed Iconify pack.
+
 ---
 
 ## More guides (full text online)

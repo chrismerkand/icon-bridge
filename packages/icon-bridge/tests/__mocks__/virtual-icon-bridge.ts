@@ -13,6 +13,8 @@ const collections: IconBridgeCollectionMap = {
 		height: 24,
 		icons: {
 			circle: { body: '<circle cx="12" cy="12" r="10" fill="currentColor"/>' },
+			star: { body: '<path fill="none" stroke="currentColor" d="M12 2l3 7h7l-5 4 2 7-7-4-7 4 2-7-5-4h7z"/>' },
+			'star-filled': { body: '<path fill="currentColor" d="M12 2l3 7h7l-5 4 2 7-7-4-7 4 2-7-5-4h7z"/>' },
 		},
 		aliases: {
 			'circle-alias': { parent: 'circle' },
@@ -30,4 +32,5 @@ export const config = {
 		hashLength: 12,
 	},
 	sprite: { mode: 'dynamic' as const },
+	variants: {},
 };

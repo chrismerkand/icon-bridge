@@ -15,6 +15,7 @@
   export let title: string | undefined = undefined;
   export let desc: string | undefined = undefined;
   export let inline: boolean | undefined = undefined;
+  export let variant: IconVariant | undefined = undefined;
   export let runtime: IconRuntime | undefined = undefined;
   export let bakedRuntime: IconRuntime | undefined = undefined;
 
@@ -28,7 +29,7 @@
     emptyRuntime();
 
   $: resolved = resolveIcon(
-    { name: name as string | undefined, icon, size, width, height, title, desc },
+    { name: name as string | undefined, variant, icon, size, width, height, title, desc },
     "svelte",
     effectiveRuntime,
   );

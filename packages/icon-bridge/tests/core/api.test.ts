@@ -425,6 +425,60 @@ describe('loadCollections', () => {
 	});
 });
 
+describe('resolveIconConfig — variants', () => {
+	it('resolves variants and auto-includes targets for selected base icons', () => {
+		const config = resolveIconConfig(
+			{
+				sources: 'icons',
+				include: ['simple'],
+				variants: { fill: { simple: 'monochrome' } },
+			},
+			{ root: FIXTURES_ROOT },
+		);
+
+		expect(config.include).toEqual(['simple', 'monochrome']);
+		expect(config.variants).toEqual({ fill: { simple: 'monochrome' } });
+	});
+
+	it('does not include targets for unselected base icons', () => {
+		const config = resolveIconConfig(
+			{
+				sources: 'icons',
+				include: ['simple'],
+				variants: { fill: { simple: 'monochrome', monochrome: 'missing' } },
+			},
+			{ root: FIXTURES_ROOT },
+		);
+
+		expect(config.include).toEqual(['simple', 'monochrome']);
+	});
+
+	it('auto-includes variant targets for wildcard selections', () => {
+		const config = resolveIconConfig(
+			{
+				sources: 'icons',
+				include: ['local:*'],
+				variants: { fill: { simple: 'monochrome' } },
+			},
+			{ root: FIXTURES_ROOT },
+		);
+
+		expect(config.include).toEqual(['local:*', 'monochrome']);
+	});
+
+	it('rejects invalid variant configuration', () => {
+		expect(() =>
+			resolveIconConfig({ variants: { 'bad name': { simple: 'monochrome' } } }, { root: FIXTURES_ROOT }),
+		).toThrow(/Invalid variant name/);
+		expect(() => resolveIconConfig({ variants: { fill: { simple: 'monochrome*' } } }, { root: FIXTURES_ROOT })).toThrow(
+			/Variant names must be exact icon names/,
+		);
+		expect(() => resolveIconConfig({ variants: { fill: { simple: 123 as never } } }, { root: FIXTURES_ROOT })).toThrow(
+			/must be a string/,
+		);
+	});
+});
+
 describe('createRuntime', () => {
 	it('builds the runtime shape from loaded collections and config', async () => {
 		const config = resolveIconConfig({ sources: 'icons', dataAttr: 'data-test-icon' }, { root: FIXTURES_ROOT });
@@ -441,6 +495,7 @@ describe('createRuntime', () => {
 				hashLength: 12,
 			},
 			sprite: { mode: 'dynamic' },
+			variants: {},
 		});
 	});
 });

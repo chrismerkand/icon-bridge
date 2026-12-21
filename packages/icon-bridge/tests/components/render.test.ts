@@ -325,3 +325,97 @@ describe('resolveIcon — static sprites', () => {
 		expect(icon.href).toBe('#icon:import:abcd');
 	});
 });
+
+// ─── Variants ─────────────────────────────────────────────────────────────────
+
+describe('resolveIcon — variants', () => {
+	const variants = {
+		fill: {
+			'test:star': 'test:star-filled',
+		},
+	};
+
+	const resolveWithVariants = (
+		input: any,
+		framework: string,
+		sprite?: IconSpriteRuntime,
+		configOverrides: Record<string, unknown> = {},
+	) =>
+		resolveIcon(input, framework, {
+			collections,
+			config: {
+				...config,
+				variants,
+				...(sprite ? { sprite } : {}),
+				...configOverrides,
+			},
+		});
+
+	it('resolves a variant to the target icon in dynamic mode', () => {
+		const icon = resolveWithVariants({ name: 'test:star', variant: 'fill' }, 'react');
+
+		expect(icon.symbolId).toBe('icon:test:star-filled');
+		expect(icon.inner).toContain('fill="currentColor"');
+		expect(icon.dataAttr).toEqual({ name: 'data-icon', value: 'test:star' });
+		expect(icon.attrs['data-icon-variant']).toBe('fill');
+	});
+
+	it('resolves a variant target in static inline mode', () => {
+		const icon = resolveWithVariants({ name: 'test:star', variant: 'fill' }, 'react', {
+			mode: 'inline',
+			symbols: {
+				'test:star': { id: 'icon:test:star', viewBox: '0 0 24 24' },
+				'test:star-filled': { id: 'icon:test:star-filled', viewBox: '0 0 24 24' },
+			},
+		});
+
+		expect(icon.staticSprite).toBe(true);
+		expect(icon.href).toBe('#icon:test:star-filled');
+		expect(icon.symbolBody).toBe('');
+		expect(icon.attrs['data-icon-variant']).toBe('fill');
+	});
+
+	it('resolves a variant target in embedded mode with its body', () => {
+		const icon = resolveWithVariants({ name: 'test:star', variant: 'fill' }, 'react', {
+			mode: 'embedded',
+			symbols: {
+				'test:star': { id: 'icon:test:star', viewBox: '0 0 24 24', body: '<path fill="none" />' },
+				'test:star-filled': {
+					id: 'icon:test:star-filled',
+					viewBox: '0 0 24 24',
+					body: '<path fill="currentColor" />',
+				},
+			},
+		});
+
+		expect(icon.embedded).toBe(true);
+		expect(icon.symbolBody).toBe('<path fill="currentColor" />');
+		expect(icon.inner).toContain('<path fill="currentColor" />');
+		expect(icon.href).toBe('#icon:test:star-filled');
+	});
+
+	it('throws for an unknown variant name', () => {
+		expect(() => resolveWithVariants({ name: 'test:star', variant: 'solid' }, 'react')).toThrow(
+			/Unknown icon variant "solid".*Available variants: fill/,
+		);
+	});
+
+	it('throws when the icon has no mapping for the variant', () => {
+		expect(() => resolveWithVariants({ name: 'test:circle', variant: 'fill' }, 'react')).toThrow(
+			/Icon "test:circle" has no "fill" variant/,
+		);
+	});
+
+	it('throws when variant is combined with an icon import', () => {
+		expect(() => resolveWithVariants({ icon: SIMPLE_ICON, variant: 'fill' }, 'react')).toThrow(
+			/Use "variant" with "name", not with the "icon" prop/,
+		);
+	});
+
+	it('omits the variant data attribute when dataAttr is false', () => {
+		const icon = resolveWithVariants({ name: 'test:star', variant: 'fill' }, 'react', undefined, { dataAttr: false });
+
+		expect(icon.dataAttr).toBeUndefined();
+		expect(icon.attrs['data-icon-variant']).toBeUndefined();
+	});
+});
