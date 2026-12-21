@@ -9,8 +9,6 @@ import type { IconName, IconVariant } from "../typings/icon-name";
 
 type BaseProps = Omit<HTMLAttributes<"svg">, "name" | "value"> & {
   inline?: boolean;
-  variant?: IconVariant;
-  value?: number;
   title?: string;
   desc?: string;
   size?: number | string;
@@ -19,8 +17,9 @@ type BaseProps = Omit<HTMLAttributes<"svg">, "name" | "value"> & {
 };
 
 type Props =
-  | (BaseProps & { name: IconName; icon?: never })
-  | (BaseProps & { icon: IconifyIcon; name?: never });
+  | (BaseProps & { name: IconName; icon?: never; variant?: never; value?: never })
+  | (BaseProps & { name: IconName; icon?: never; variant: IconVariant; value?: number })
+  | (BaseProps & { icon: IconifyIcon; name?: never; variant?: never; value?: never });
 
 class AstroIconError extends Error {
   public hint: string = "";

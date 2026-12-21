@@ -185,6 +185,10 @@ function formatClipPercent(value: number): string {
 	return String(Number(((1 - value) * 100).toFixed(4)));
 }
 
+function normalizeViewBox(viewBox: string): string {
+	return viewBox.trim().replace(/\s+/g, ' ');
+}
+
 function createLayerMarkup(layers: ResolvedIconSymbol[], value: number | undefined): string {
 	if (layers.length === 1) return `<use href="${layers[0]!.href}" />`;
 
@@ -439,13 +443,18 @@ export function resolveIcon(
 	const normalizedValue = value === undefined ? undefined : Math.max(0, Math.min(1, value));
 	let layers: ResolvedIconSymbol[];
 	if (normalizedValue !== undefined) {
-		const baseLayer = resolveNamedLayer(requestedName as string, framework, runtime);
-		const variantLayer = resolveNamedLayer(variantTargetName as string, framework, runtime);
 		if (normalizedValue <= 0) {
-			layers = [baseLayer];
+			layers = [resolveNamedLayer(requestedName as string, framework, runtime)];
 		} else if (normalizedValue >= 1) {
-			layers = [variantLayer];
+			layers = [resolveNamedLayer(variantTargetName as string, framework, runtime)];
 		} else {
+			const baseLayer = resolveNamedLayer(requestedName as string, framework, runtime);
+			const variantLayer = resolveNamedLayer(variantTargetName as string, framework, runtime);
+			if (normalizeViewBox(baseLayer.symbolViewBox) !== normalizeViewBox(variantLayer.symbolViewBox)) {
+				throw new Error(
+					`[icon-bridge/${framework}] Partial fill for "${requestedName}" requires matching viewBox values between base icon "${requestedName}" (${baseLayer.symbolViewBox}) and "${variant}" variant target "${variantTargetName}" (${variantLayer.symbolViewBox}).`,
+				);
+			}
 			layers = [baseLayer, variantLayer];
 		}
 	} else {

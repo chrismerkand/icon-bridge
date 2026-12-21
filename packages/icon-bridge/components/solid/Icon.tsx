@@ -17,13 +17,12 @@ type BaseProps = Omit<JSX.SvgSVGAttributes<SVGSVGElement>, 'value'> & {
 	title?: string;
 	desc?: string;
 	inline?: boolean;
-	variant?: IconVariant;
-	value?: number;
 };
 
 export type IconProps =
-	| (BaseProps & { name: IconName; icon?: never })
-	| (BaseProps & { icon: IconImport; name?: never });
+	| (BaseProps & { name: IconName; icon?: never; variant?: never; value?: never })
+	| (BaseProps & { name: IconName; icon?: never; variant: IconVariant; value?: number })
+	| (BaseProps & { icon: IconImport; name?: never; variant?: never; value?: never });
 
 type BaseWithRuntime = IconProps & { runtime?: IconRuntime };
 

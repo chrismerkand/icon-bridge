@@ -164,7 +164,7 @@ Combine `variant` with `value` from `0` to `1` to show a fractional fill:
 - Fractional values render the base symbol plus the variant symbol clipped with `clip-path: inset(...)`.
 - `data-icon-value` is emitted alongside `data-icon-variant` (unless `dataAttr` is disabled).
 
-Partial fill works in `dynamic`, `inline`, and `embedded` sprite modes, and both symbols are included automatically. For clean clipping, the base and variant icons must share the same geometry and `viewBox`. Icon Bridge does not transform outline paths into filled paths; use a matching filled icon source.
+Partial fill works in `dynamic`, `inline`, and `embedded` sprite modes, and both symbols are included automatically. For clean clipping, the base and variant icons must share the same geometry and `viewBox`; mismatched `viewBox` values fail with a clear error. Icon Bridge does not transform outline paths into filled paths; use a matching filled icon source.
 
 See [`variants`](/reference/configuration/#variants) for configuration details.
 

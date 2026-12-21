@@ -513,6 +513,108 @@ describe('resolveIcon — partial fill value', () => {
 		expect(icon.spriteInner).toContain('<desc>Half star</desc>');
 	});
 
+	it('rejects fractional partial fill when base and variant viewBox values differ', () => {
+		const mismatched = {
+			...collections,
+			other: {
+				prefix: 'other',
+				width: 20,
+				height: 20,
+				icons: {
+					'star-filled': { body: '<path fill="currentColor" d="M12 2l3 7h7l-5 4 2 7-7-4-7 4 2-7-5-4h7z"/>' },
+				},
+				aliases: {},
+			},
+		};
+
+		expect(() =>
+			resolveIcon({ name: 'test:star', variant: 'fill', value: 0.5 }, 'react', {
+				collections: mismatched,
+				config: {
+					...config,
+					variants: { fill: { 'test:star': 'other:star-filled' } },
+				},
+			}),
+		).toThrow(
+			/Partial fill for "test:star" requires matching viewBox values between base icon "test:star" \(0 0 24 24\) and "fill" variant target "other:star-filled" \(0 0 20 20\)/,
+		);
+	});
+
+	it('does not require matching viewBox values at values 0 and 1', () => {
+		const mismatched = {
+			...collections,
+			other: {
+				prefix: 'other',
+				width: 20,
+				height: 20,
+				icons: {
+					'star-filled': { body: '<path fill="currentColor" d="M12 2l3 7h7l-5 4 2 7-7-4-7 4 2-7-5-4h7z"/>' },
+				},
+				aliases: {},
+			},
+		};
+		const runtime = {
+			collections: mismatched,
+			config: {
+				...config,
+				variants: { fill: { 'test:star': 'other:star-filled' } },
+			},
+		};
+
+		expect(resolveIcon({ name: 'test:star', variant: 'fill', value: 0 }, 'react', runtime).symbolId).toBe(
+			'icon:test:star',
+		);
+		expect(resolveIcon({ name: 'test:star', variant: 'fill', value: 1 }, 'react', runtime).symbolId).toBe(
+			'icon:other:star-filled',
+		);
+	});
+
+	it('normalizes viewBox whitespace when comparing partial-fill layers', () => {
+		const icon = resolvePartial({ name: 'test:star', variant: 'fill', value: 0.5 }, 'react', {
+			mode: 'inline',
+			symbols: {
+				'test:star': { id: 'icon:test:star', viewBox: '0 0 24 24' },
+				'test:star-filled': { id: 'icon:test:star-filled', viewBox: ' 0  0  24  24 ' },
+			},
+		});
+
+		expect(icon.symbols).toHaveLength(2);
+	});
+
+	it('does not resolve the variant layer when value is 0', () => {
+		const runtime = {
+			collections,
+			config: {
+				...config,
+				variants: { fill: { 'test:star': 'missing:target' } },
+			},
+		};
+
+		expect(resolveIcon({ name: 'test:star', variant: 'fill', value: 0 }, 'react', runtime).symbolId).toBe(
+			'icon:test:star',
+		);
+		expect(() => resolveIcon({ name: 'test:star', variant: 'fill', value: 0.5 }, 'react', runtime)).toThrow(
+			/Icon set "missing" not found/,
+		);
+	});
+
+	it('does not resolve the base layer when value is 1', () => {
+		const runtime = {
+			collections,
+			config: {
+				...config,
+				variants: { fill: { 'test:ghost': 'test:star-filled' } },
+			},
+		};
+
+		expect(resolveIcon({ name: 'test:ghost', variant: 'fill', value: 1 }, 'react', runtime).symbolId).toBe(
+			'icon:test:star-filled',
+		);
+		expect(() => resolveIcon({ name: 'test:ghost', variant: 'fill', value: 0.5 }, 'react', runtime)).toThrow(
+			/Icon "ghost" not found in set "test"/,
+		);
+	});
+
 	it('throws when value is provided without variant', () => {
 		expect(() => resolvePartial({ name: 'test:star', value: 0.5 })).toThrow(/Use "value" with "variant"/);
 	});
