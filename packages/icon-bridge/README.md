@@ -175,6 +175,8 @@ The `Icon` component accepts standard SVG/HTML attributes (including ARIA). Comm
 | `variant`          | Named variant such as `fill`; resolves through configured mappings |
 | `value`            | Partial fill from `0` to `1` for a variant; requires `variant`     |
 
+In React, Preact, Solid, and Astro, the prop types enforce that `value` requires `variant` and that `variant`/`value` are only allowed with `name`, not `icon`. Vue and Svelte validate these combinations at runtime.
+
 See [`Icon.astro`](./components/Icon.astro) for the full implementation.
 
 ### Styling

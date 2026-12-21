@@ -102,7 +102,7 @@ When an icon has a configured variant with matching geometry, `variant` and `val
 <Icon name="lucide:star" variant="fill" value={0.5} />
 ```
 
-Both the base and variant symbols are included automatically. `value` is clamped to `0`–`1` and is not supported with the component-level `inline` prop.
+Both the base and variant symbols are included automatically. `value` is clamped to `0`–`1`, requires `variant` and `name`, and is not supported with the component-level `inline` prop. For fractional values, the base and variant must share geometry and `viewBox`; mismatched `viewBox` values fail with a clear error. Values `0` and `1` only resolve the layer they render.
 
 ## Astro
 

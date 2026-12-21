@@ -251,7 +251,9 @@ All framework entries support configured icon variants through `variant` and opt
 <Icon name="lucide:star" variant="fill" value={0.5} />
 ```
 
-`value` is clamped to `0`–`1`, requires `variant` and `name`, and is not supported with `icon` or the `inline` prop. Partial fill works in `dynamic`, `inline`, and `embedded` sprite modes; both the base and variant symbols are included automatically. For clean clipping, the base and variant icons must share geometry and `viewBox`.
+`value` is clamped to `0`–`1`, requires `variant` and `name`, and is not supported with `icon` or the `inline` prop. Partial fill works in `dynamic`, `inline`, and `embedded` sprite modes; both the base and variant symbols are included automatically. For clean clipping, the base and variant icons must share geometry and `viewBox`; mismatched `viewBox` values fail with a clear error. Values `0` and `1` only resolve the layer they render.
+
+React, Preact, Solid, and Astro enforce these prop combinations in TypeScript; Vue and Svelte validate them at runtime.
 
 ```svelte
 <!-- Svelte wrapper -->

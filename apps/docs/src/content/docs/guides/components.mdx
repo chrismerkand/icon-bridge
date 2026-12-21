@@ -59,6 +59,8 @@ interface Props extends HTMLAttributes<'svg'> {
 
 Use **`name`** or **`icon`**, not both. Passing both throws an error instead of silently choosing one.
 
+In React, Preact, Solid, and Astro, the prop types enforce that `value` requires `variant` and that `variant`/`value` are only allowed with `name`, not `icon`. Vue and Svelte validate these combinations at runtime.
+
 When `size` and `width`/`height` are both provided, the explicit `width`/`height` values win and `size` is used only as a fallback for the axis that has no explicit value. A dev-mode warning is also logged.
 
 ### Sprites and `inline`
